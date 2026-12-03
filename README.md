@@ -6,7 +6,7 @@ SupportSync is an AI-assisted, joined-up case management platform for university
 
 Built for the ServiceNow Co-Innovation Day hackathon (Track 03: Joined-Up Case Management, theme: Student Wellbeing & Campus Services).
 
-**Live demo:** https://YOUR-USERNAME.github.io/supportsync/
+**Live demo:** https://avni-06.github.io/supportsync/
 
 ---
 
@@ -127,7 +127,7 @@ No installation is required.
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/YOUR-USERNAME/supportsync.git
+   git clone https://github.com/Avni-06/supportsync.git
    ```
 2. Open `index.html` in any modern browser.
 
