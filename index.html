@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="SupportSync: joined-up student support case management. One student, one case, every support team in sync.">
+<title>SupportSync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF1F0; --surface:#FFFFFF; --surface2:#F5F8F7; --text:#15232A; --muted:#5A6B70; --border:#D5DDDC; --line:#E5EBEA;
+  --hdr:#10252D; --hdr2:#183640; --hdrText:#E7F1EF; --hdrMuted:#98B1B0; --hdrLine:#24444F;
+  --accent:#2C9E67; --accentInk:#FFFFFF; --accentSoft:#E1F3E8; --link:#1D6B87;
+  --crit:#B3261E; --critSoft:#FBE6E4; --high:#B9540F; --highSoft:#FDEDE0; --med:#826400; --medSoft:#FAF1CF;
+  --low:#2B6B4B; --lowSoft:#E2F1E8; --info:#1D5C99; --infoSoft:#E2EDF8; --grey:#5E6C71; --greySoft:#EBEFEF;
+  --shadow:0 1px 2px rgba(16,35,42,.06),0 3px 10px rgba(16,35,42,.05);
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0D1618; --surface:#142126; --surface2:#19292F; --text:#E2ECEA; --muted:#93A6A8; --border:#2A3D43; --line:#20323A;
+    --hdr:#081114; --hdr2:#10222A; --hdrText:#E2ECEA; --hdrMuted:#8CA3A3; --hdrLine:#1D3740;
+    --accent:#45BF83; --accentInk:#06170E; --accentSoft:#153526; --link:#6FC4E0;
+    --crit:#F28B82; --critSoft:#3A1714; --high:#F4A266; --highSoft:#3A2412; --med:#E3C45A; --medSoft:#332D0E;
+    --low:#7FD1A2; --lowSoft:#15301F; --info:#8AB8EE; --infoSoft:#142A40; --grey:#A3B2B5; --greySoft:#223237;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0D1618; --surface:#142126; --surface2:#19292F; --text:#E2ECEA; --muted:#93A6A8; --border:#2A3D43; --line:#20323A;
+  --hdr:#081114; --hdr2:#10222A; --hdrText:#E2ECEA; --hdrMuted:#8CA3A3; --hdrLine:#1D3740;
+  --accent:#45BF83; --accentInk:#06170E; --accentSoft:#153526; --link:#6FC4E0;
+  --crit:#F28B82; --critSoft:#3A1714; --high:#F4A266; --highSoft:#3A2412; --med:#E3C45A; --medSoft:#332D0E;
+  --low:#7FD1A2; --lowSoft:#15301F; --info:#8AB8EE; --infoSoft:#142A40; --grey:#A3B2B5; --greySoft:#223237;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--hdr);color:var(--hdrText);display:flex;align-items:center;gap:14px;padding:0 16px;min-height:52px;flex-wrap:wrap;border-bottom:1px solid var(--hdrLine)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.brand small{color:var(--hdrMuted);font-weight:400;margin-left:4px}
+.hdr .spacer{flex:1}
+.roles{display:flex;background:var(--hdr2);border-radius:8px;padding:3px;gap:2px}
+.roles button{background:none;border:0;color:var(--hdrMuted);padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:500}
+.roles button[aria-pressed="true"]{background:var(--accent);color:var(--accentInk)}
+.clock{display:flex;align-items:center;gap:6px;color:var(--hdrMuted);font-size:12.5px}
+.clock b{color:var(--hdrText);font-family:var(--mono);font-weight:500}
+.hbtn{background:var(--hdr2);border:1px solid var(--hdrLine);color:var(--hdrText);border-radius:6px;padding:4px 9px;cursor:pointer;font-size:12.5px}
+.hbtn:hover{border-color:var(--accent)}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100% - 52px)}
+.nav{background:var(--hdr2);color:var(--hdrText);padding:14px 10px;display:flex;flex-direction:column;gap:3px}
+.nav h6{margin:14px 8px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--hdrMuted);font-weight:600}
+.nav h6:first-child{margin-top:2px}
+.nav button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--hdrText);padding:7px 10px;border-radius:6px;cursor:pointer}
+.nav button:hover{background:rgba(255,255,255,.06)}
+.nav button[aria-current="true"]{background:rgba(69,191,131,.18);box-shadow:inset 3px 0 0 var(--accent)}
+.nav .count{font-family:var(--mono);font-size:11.5px;background:rgba(255,255,255,.1);padding:0 7px;border-radius:10px}
+.nav select{width:100%;background:var(--hdr);border:1px solid var(--hdrLine);color:var(--hdrText);border-radius:6px;padding:6px 8px}
+.nav .who{padding:6px 10px 10px;color:var(--hdrMuted);font-size:12.5px;line-height:1.4}
+.nav .who b{color:var(--hdrText);display:block;font-weight:600}
+.main{padding:20px 24px 60px;min-width:0}
+.crumbs{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.crumbs button{background:none;border:0;padding:0;color:var(--link);cursor:pointer}
+h1{font-size:22px;margin:0 0 4px;font-weight:600;text-wrap:balance}
+h2{font-size:15px;margin:0;font-weight:600}
+h3{font-size:13px;margin:0 0 8px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+.sub{color:var(--muted);margin:0 0 18px;max-width:75ch}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow)}
+.card>.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card>.bd{padding:14px 16px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accentInk)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn.warn{color:var(--high);border-color:var(--high)}
+.btn.danger{color:var(--crit);border-color:var(--crit)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+textarea,input[type=text],input[type=number],select.inp{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 10px}
+textarea{resize:vertical;min-height:110px;line-height:1.5}
+label.chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}
+label.chk input{margin-top:3px;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px dashed var(--border);background:var(--surface2);border-radius:14px;padding:4px 11px;font-size:12.5px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--accent);border-style:solid}
+
+/* ---------- pills ---------- */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;letter-spacing:.4px;padding:2px 8px;border-radius:4px;text-transform:uppercase;white-space:nowrap;line-height:1.5}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-CRITICAL{color:var(--crit);background:var(--critSoft)}
+.p-HIGH{color:var(--high);background:var(--highSoft)}
+.p-MEDIUM{color:var(--med);background:var(--medSoft)}
+.p-LOW{color:var(--low);background:var(--lowSoft)}
+.s{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:10px;white-space:nowrap;background:var(--greySoft);color:var(--grey)}
+.s-green{background:var(--lowSoft);color:var(--low)}
+.s-amber{background:var(--medSoft);color:var(--med)}
+.s-red{background:var(--critSoft);color:var(--crit)}
+.s-blue{background:var(--infoSoft);color:var(--info)}
+.tag{display:inline-block;font-size:11.5px;border:1px solid var(--border);border-radius:4px;padding:0 6px;color:var(--muted);white-space:nowrap}
+.dept{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:2px;display:inline-block;flex:none}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--surface2)}
+td.r,th.r{text-align:right}
+
+/* ---------- form fields (SN style) ---------- */
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px}
+.f>span{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.f>div{font-weight:500}
+
+/* ---------- bars ---------- */
+.bar{height:8px;background:var(--greySoft);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.conf{display:grid;grid-template-columns:150px minmax(0,1fr) 44px 150px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.conf:last-child{border-bottom:0}
+.sig{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:10px;align-items:center;padding:4px 0}
+.hbar{display:grid;grid-template-columns:130px minmax(0,1fr) 36px;gap:10px;align-items:center;padding:4px 0}
+
+/* ---------- stepper ---------- */
+.steps{display:flex;gap:0;overflow-x:auto;padding:4px 0 2px}
+.step{flex:1;min-width:92px;position:relative;text-align:center;font-size:12px;color:var(--muted)}
+.step .c{width:22px;height:22px;border-radius:50%;margin:0 auto 5px;display:grid;place-items:center;border:2px solid var(--border);background:var(--surface);font-size:11px;font-weight:600;position:relative;z-index:1}
+.step::before{content:"";position:absolute;top:10px;left:-50%;right:50%;height:2px;background:var(--border)}
+.step:first-child::before{display:none}
+.step.done .c{background:var(--accent);border-color:var(--accent);color:var(--accentInk)}
+.step.done::before,.step.cur::before{background:var(--accent)}
+.step.cur .c{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px var(--accentSoft)}
+.step.cur{color:var(--text);font-weight:600}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:8px 0;position:relative}
+.tl li::before{content:"";position:absolute;left:8px;top:22px;bottom:-8px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .m{width:12px;height:12px;border-radius:50%;margin:4px 3px;background:var(--border)}
+.k-student .m{background:var(--info)} .k-ai .m{background:#8A63D2} .k-staff .m{background:var(--accent)} .k-sla .m{background:var(--crit)} .k-system .m{background:var(--grey)} .k-conf .m{background:var(--med)}
+.tl .meta{font-size:11.5px;color:var(--muted)}
+.tl .txt{white-space:pre-wrap;word-wrap:break-word}
+.tl .conf-box{background:var(--medSoft);border-radius:6px;padding:6px 9px}
+.tl .hidden-box{background:var(--greySoft);border-radius:6px;padding:6px 9px;color:var(--muted);font-style:italic}
+
+/* ---------- misc ---------- */
+.banner{border-radius:8px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.banner.crit{background:var(--critSoft);color:var(--text);border:1px solid var(--crit)}
+.banner.info{background:var(--infoSoft);border:1px solid var(--info)}
+.banner.ok{background:var(--accentSoft);border:1px solid var(--accent)}
+.banner.warn{background:var(--medSoft);border:1px solid var(--med)}
+.banner b.t{display:block}
+.ai{border:1px solid #8A63D2;border-radius:8px;background:linear-gradient(0deg,var(--surface),var(--surface))}
+.ai .hd{border-bottom-color:var(--line)}
+.ailabel{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#8A63D2}
+:root[data-theme="dark"] .ailabel{color:#B69CF0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ailabel{color:#B69CF0}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{padding:12px 14px}
+.kpi .v{font-size:24px;font-weight:600;font-family:var(--mono);letter-spacing:-.5px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .d{font-size:11.5px;margin-top:2px}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.casecard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer;text-align:left;width:100%}
+.casecard:hover{border-color:var(--accent)}
+.inline-panel{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:10px}
+.toast{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--hdr);color:var(--hdrText);padding:10px 14px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:380px;z-index:50;font-size:13px;border-left:4px solid var(--accent)}
+details summary{cursor:pointer;color:var(--link);font-size:13px}
+.quote{border-left:3px solid var(--border);padding:4px 0 4px 12px;color:var(--text);white-space:pre-wrap}
+mark.hl{color:inherit;border-radius:3px;padding:0 2px}
+.sigchip{font-size:12px;background:var(--accentSoft);color:var(--text);border-radius:12px;padding:3px 10px}
+.matched{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin-top:-4px}
+.deptcard{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:14px 16px;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:5px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accentInk)}
+.consent h3{margin:14px 0 6px}
+.consent h3:first-child{margin-top:0}
+.crow{padding:4px 0 6px;border-bottom:1px solid var(--line)}
+.crow details{margin-left:24px}
+.kbd{font-family:var(--mono);font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:0 5px}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:4px;padding:8px 16px}
+  .nav h6,.nav .who{display:none}
+  .nav button{width:auto}
+  .nav select{width:auto}
+  .grid2{grid-template-columns:1fr}
+  .main{padding:16px 16px 60px}
+  .conf{grid-template-columns:110px minmax(0,1fr) 40px}
+  .conf .route{grid-column:1/-1}
+  .sig{grid-template-columns:110px minmax(0,1fr) 36px}
+}
+@media (prefers-reduced-motion:no-preference){.toast{animation:tin .2s ease-out}@keyframes tin{from{transform:translateY(8px);opacity:.6}}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="6" cy="7" r="3.2" fill="#45BF83"/><circle cx="20" cy="7" r="3.2" fill="#8AB8EE"/><circle cx="13" cy="20" r="3.2" fill="#F4A266"/><path d="M6 7 L13 20 L20 7 Z" fill="none" stroke="#E7F1EF" stroke-width="1.4" opacity=".7"/><circle cx="13" cy="11.5" r="2.4" fill="#E7F1EF"/></svg>
+    SupportSync <small>Student Support</small>
+  </div>
+  <div class="roles" role="group" aria-label="Switch persona">
+    <button data-a="role" data-v="student" id="r-student">Student</button>
+    <button data-a="role" data-v="staff" id="r-staff">Staff workspace</button>
+    <button data-a="role" data-v="admin" id="r-admin">Admin</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="clock" title="Simulated clock. Fast-forward to check SLA timers and escalation.">Clock <b id="clock"></b>
+    <button class="hbtn" data-a="ff" data-v="4">+4 h</button>
+    <button class="hbtn" data-a="ff" data-v="24">+1 day</button>
+    <button class="hbtn" data-a="reset" title="Reset data">Reset</button>
+  </div>
+</header>
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="Application navigator"></nav>
+  <main class="main" id="main"></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+/* =====================================================================
+   CONFIG
+   ===================================================================== */
+const HOUR = 3600e3, DAY = 24 * HOUR, MIN = 60e3;
+const START = Date.parse('2026-09-30T10:00:00+05:30');
+const STORE_KEY = 'supportsync-v4';
+
+const DEPTS = {
+  ACA: { name:'Academic',         team:'Academic Support',   agent:'Dr. Arjun Mehta',   color:'#3A7BD5' },
+  WB:  { name:'Wellbeing',        team:'Counselling',        agent:'Ms. Neha Kapoor',   color:'#8A63D2' },
+  FIN: { name:'Financial',        team:'Financial Aid',      agent:'Mr. Vikram Rao',    color:'#2C9E67' },
+  HOS: { name:'Campus & Hostel',  team:'Hostel & Estates',   agent:'Mr. Harpreet Singh',color:'#C9861A' },
+  CAR: { name:'Career',           team:'Placement Cell',     agent:'Ms. Kavya Iyer',    color:'#1E9AA8' },
+  SAF: { name:'Safety & Support', team:'Student Safety Cell',agent:'Ms. Ritu Das',      color:'#C0443A' },
+};
+const DKEYS = ['ACA','WB','FIN','HOS','CAR','SAF'];
+const SUPERVISOR = 'Prof. S. Sharma (Dean of Students)';
+const LEVELS = ['LOW','MEDIUM','HIGH','CRITICAL'];
+const LEVEL_MIN = { LOW:0, MEDIUM:28, HIGH:50, CRITICAL:80 };
+const levelOf = s => s >= 80 ? 'CRITICAL' : s >= 50 ? 'HIGH' : s >= 28 ? 'MEDIUM' : 'LOW';
+const SLA_DEFAULT = { // hours: first response, resolution target
+  CRITICAL:{ fr:1,  res:24  },
+  HIGH:    { fr:4,  res:168 },   // 1 week
+  MEDIUM:  { fr:24, res:252 },   // 1.5 weeks
+  LOW:     { fr:48, res:408 },   // ~2.5 weeks
+};
+const THRESH = { auto:70, review:50 };
+const WEIGHTS = { sev:.35, risk:.20, time:.20, impact:.15, hist:.10 };
+
+/* =====================================================================
+   NLP ENGINE  (deterministic mock — swap analyze() with an LLM call)
+   ===================================================================== */
+const LEX = {
+  ACA: [[/\bclass(es)?\b/,2],[/keep up/,3],[/struggl\w* to keep up/,1],[/attendance/,3],[/\bexams?\b|end-?sem|mid-?sem/,3],[/backlogs?/,3],[/assignments?/,2],[/\bmarks\b/,2],[/\bgrades?\b/,2],[/cgpa|sgpa/,3],[/\bcourses?\b|elective/,2],[/lectures?/,2],[/semester/,1],[/\bstud(y|ies|ying)\b/,2],[/syllabus/,2],[/debar/,3],[/detain/,3],[/regist(er|ration)/,2],[/\bfail(ed|ing)?\b/,2],[/padhai/,3],[/\bsubjects?\b/,1],[/workload/,3],[/submi(t|ssion)/,2],[/\bprojects?\b/,1],[/professor|faculty/,1]],
+  WB:  [[/overwhelm/,4],[/stress/,3],[/anxi(ous|ety)/,3],[/depress/,4],[/\bcop(e|ing)\b/,3],[/lonely|akela|alone/,3],[/\bsad\b/,2],[/can'?t sleep|not sleeping|insomnia/,3],[/panic/,3],[/hopeless/,4],[/tension/,3],[/pressure/,2],[/burn(ed|t)? ?out/,3],[/\bcr(y|ying|ied)\b/,3],[/mental/,3],[/feeling low|low mood/,3],[/worthless/,4],[/exhausted/,2],[/homesick/,3],[/emotional/,3],[/\bupset\b/,2],[/pareshaan|pareshan/,3],[/give up/,3],[/\bscared\b|afraid/,1]],
+  FIN: [[/\bfees?\b/,3],[/financ/,3],[/financial (situation|problem|difficult|crisis|issue)/,2],[/money|paise|paisa/,3],[/scholarship/,3],[/afford/,3],[/\bloan/,2],[/payment/,2],[/\bpa(y|id)\b/,2],[/tuition/,3],[/\bfund(s|ing)?\b/,2],[/\brent\b/,2],[/expenses/,2],[/stipend/,2],[/\bdebt/,2],[/refund/,2],[/installment/,3]],
+  HOS: [[/hostel/,4],[/\broom\b/,2],[/\bmess\b/,3],[/\bfood\b/,2],[/wi-?fi|internet/,3],[/\bwater\b/,2],[/plumb|leak/,3],[/electric|power cut/,3],[/roommate/,3],[/warden/,2],[/transport|\bbus\b/,3],[/maintenance/,3],[/laundry/,2],[/\bfan\b|air condition/,2],[/clean(ing|liness)?\b/,2],[/accommodation/,3],[/block [a-z]\b/,1]],
+  CAR: [[/placement/,4],[/internship/,4],[/career/,4],[/\bjobs?\b/,3],[/resume|\bcv\b/,3],[/interview/,3],[/compan(y|ies)/,2],[/\boffer\b/,2],[/recruit/,3]],
+  SAF: [[/harass/,5],[/ragg(ing|ed)/,5],[/bull(y|ied|ying)/,5],[/abus(e|ed|ive)/,5],[/unsafe|not safe/,5],[/threat/,5],[/stalk/,5],[/discriminat/,5],[/assault/,5],[/follow(ed|ing) me/,3],[/violen/,5],[/touch(ed)? me/,4]],
+};
+const RISK_CRIT = /suicid|kill myself|end my life|end it all|self[- ]?harm|hurt(ing)? myself|don'?t want to (live|be alive)|want to die|no reason to live|better off dead|marna chah|mar jaun/;
+const RISK_MOD  = /hopeless|worthless|can'?t cope|cannot cope|unable to cope|give up|breaking down|falling apart/;
+const INTENS    = [/extremely/,/\bvery\b/,/really/,/severe/,/terribl/,/completely/,/totally/,/so much/,/too much/,/at all/,/anymore/,/every ?day|daily/,/constantly/,/nothing (is )?(working|helping)/,/\bunable\b/,/can'?t|cannot/,/struggl/,/weeks|months/];
+const T_HIGH = /tomorrow|today|tonight|right now|immediately|asap|urgent|\bkal\b|in (a|one|two|1|2) days?/;
+const T_MED  = /deadline|last date|this week|due (on|by)|within (a )?week|next (few )?days/;
+const T_LOW  = /\bexams?\b|soon|next week|upcoming|this month/;
+const IMPACT_X = /affect(ing|s|ed)? my|missing (my )?(classes|lectures)|can'?t focus|unable to focus|falling behind|keep up|dropping/;
+const DEPT_TIME = { ACA:/exam|class|submi|assignment|debar|attendance/, FIN:/fee|payment|scholarship|tuition|install/, HOS:/hostel|room|water|mess/, CAR:/interview|internship|placement|offer/, WB:/./, SAF:/./ };
+
+function wordAt(t, m){ let a = m.index, b = m.index + m[0].length; while (a > 0 && /[a-z'-]/.test(t[a-1])) a--; while (b < t.length && /[a-z'-]/.test(t[b])) b++; return t.slice(a,b).trim(); }
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+
+function analyze(text, studentId, opts){
+  opts = opts || {};
+  const t = ' ' + String(text).toLowerCase().replace(/[’‘]/g,"'") + ' ';
+  const d = {};
+  DKEYS.forEach(k => {
+    let s = 0; const hits = [];
+    LEX[k].forEach(([re,w]) => { const m = t.match(re); if (m){ s += w; hits.push(wordAt(t, m)); } });
+    d[k] = { raw:s, hits };
+  });
+  const rc = t.match(RISK_CRIT), rm = t.match(RISK_MOD);
+  const safety = d.SAF.raw >= 5;
+  if (rc){ d.WB.raw += 5; d.WB.hits.push(rc[0].trim()); }
+  const conf = {};
+  DKEYS.forEach(k => { conf[k] = d[k].raw > 0 ? Math.min(97, Math.round(100*(1-Math.exp(-d[k].raw/2.5)))) : 1 + hash(k+t) % 5; });
+  let routed = DKEYS.filter(k => conf[k] >= THRESH.auto);
+  const review = DKEYS.filter(k => conf[k] >= THRESH.review && conf[k] < THRESH.auto);
+  let lowConfidence = false;
+  if (!routed.length){
+    lowConfidence = true;
+    const top = DKEYS.slice().sort((a,b)=>conf[b]-conf[a])[0];
+    routed = [top];
+  }
+  // --- signals ---
+  const intensHits = INTENS.map(re => { const m = t.match(re); return m ? wordAt(t, m) : null; }).filter(Boolean);
+  const totalRaw = DKEYS.reduce((a,k)=>a+d[k].raw,0);
+  const sev = Math.min(100, 20 + 12*intensHits.length + 3*totalRaw);
+  const risk = rc ? 100 : safety ? 75 : rm ? 45 : 0;
+  const tm = t.match(T_HIGH) ? 90 : t.match(T_MED) ? 65 : t.match(T_LOW) ? 40 : 10;
+  const timeWord = (t.match(T_HIGH)||t.match(T_MED)||t.match(T_LOW)||[])[0];
+  const n = routed.length;
+  let impact = [0,25,55,80,95,100,100][n];
+  if (t.match(IMPACT_X)) impact = Math.min(100, impact + 15);
+  const histInfo = historySignal(studentId, routed, opts);
+  const hist = histInfo.score;
+  let score = Math.round(WEIGHTS.sev*sev + WEIGHTS.risk*risk + WEIGHTS.time*tm + WEIGHTS.impact*impact + WEIGHTS.hist*hist);
+  if (rc) score = Math.max(score, 92);
+  else if (safety) score = Math.max(score, 82);
+  score = Math.min(100, score);
+  // --- reasons ---
+  const reasons = [];
+  if (rc) reasons.push('Explicit risk indicator ("'+rc[0].trim()+'") → immediate human review');
+  else if (safety) reasons.push('Safety concern ("'+d.SAF.hits[0]+'") → Safety Cell alerted');
+  else if (rm) reasons.push('Distress language ("'+rm[0].trim()+'")');
+  if (intensHits.length) reasons.push('Severity words: '+intensHits.slice(0,4).map(x=>'"'+x+'"').join(', '));
+  if (timeWord) reasons.push('Time sensitivity: "'+timeWord.trim()+'"');
+  if (n > 1) reasons.push(n+' departments affected at once');
+  if (t.match(IMPACT_X)) reasons.push('Affecting day-to-day functioning ("'+t.match(IMPACT_X)[0].trim()+'")');
+  histInfo.notes.forEach(x => reasons.push(x));
+  // --- department priorities ---
+  const sumRaw = routed.reduce((a,k)=>a+Math.max(1,d[k].raw),0);
+  const shares = {}, deptScores = {};
+  routed.forEach(k => {
+    const share = Math.max(1,d[k].raw)/sumRaw; shares[k] = share;
+    let ds = score * (0.65 + share) + ((tm >= 65 && t.match(DEPT_TIME[k])) ? 12 : 0);
+    if (rc && k === 'WB') ds = Math.max(ds, 92);
+    if (safety && k === 'SAF') ds = Math.max(ds, 85);
+    deptScores[k] = Math.min(100, Math.round(ds));
+  });
+  return { conf, routed, review, lowConfidence, hits:Object.fromEntries(DKEYS.map(k=>[k,d[k].hits])), raw:Object.fromEntries(DKEYS.map(k=>[k,d[k].raw])),
+    signals:{ sev, risk, time:tm, impact, hist }, score, level:levelOf(score), reasons, shares, deptScores,
+    riskFlag: rc ? 'crit' : safety ? 'safety' : rm ? 'moderate' : null };
+}
+
+function historySignal(studentId, routed, opts){
+  let s = 0; const notes = [];
+  if (!db || !studentId) return { score:0, notes };
+  const mine = db.cases.filter(c => c.studentId === studentId && c.id !== opts.exclude);
+  const open = mine.filter(c => !c.closed);
+  if (open.length){ s += 25*open.length; notes.push(open.length+' other open case(s) for this student'); }
+  const reo = mine.filter(c => c.reopenCount > 0);
+  if (reo.length){ s += 35; notes.push('Previous case was reopened (unresolved before)'); }
+  const recent = mine.filter(c => c.closed && db.now - c.createdAt < 35*DAY && c.tasks.some(t => routed.includes(t.dept)));
+  if (recent.length){ s += 15*recent.length; notes.push(recent.length+' related case(s) in the last 5 weeks — repeated concern'); }
+  if (opts.reopen){ s += 35; notes.push('Student reports the issue is still unresolved'); }
+  return { score:Math.min(100,s), notes };
+}
+
+/* =====================================================================
+   DATA (hardcoded "backend") + persistence
+   ===================================================================== */
+const STUDENTS = {
+  S1234:{ name:'Riya Sharma', program:'B.Tech CSE', year:2, hostel:'Block C · Room 214', rec:{ attendance:61, cgpa:7.2, cgpaPrev:8.1, backlogs:1, feeDue:48000, feeDate:'10 Oct', scholarship:'Merit-cum-Means · applied, pending', placement:'Not yet eligible' } },
+  S1102:{ name:'Aditi Verma',  program:'B.Tech ECE', year:3, hostel:'Block A · Room 108', rec:{ attendance:78, cgpa:8.4, cgpaPrev:8.3, backlogs:0, feeDue:0, feeDate:'—', scholarship:'None', placement:'Registered' } },
+  S1177:{ name:'Kabir Khan',   program:'B.Tech IT',  year:1, hostel:'Block B · Room 031', rec:{ attendance:69, cgpa:6.9, cgpaPrev:6.9, backlogs:0, feeDue:12000, feeDate:'15 Oct', scholarship:'None', placement:'Not yet eligible' } },
+  S1208:{ name:'Sneha Reddy',  program:'MCA',        year:1, hostel:'Day scholar',        rec:{ attendance:88, cgpa:8.9, cgpaPrev:8.9, backlogs:0, feeDue:0, feeDate:'—', scholarship:'Merit · active', placement:'Registered' } },
+  S1311:{ name:'Rohan Gupta',  program:'B.Tech ME',  year:4, hostel:'Block D · Room 402', rec:{ attendance:72, cgpa:7.1, cgpaPrev:7.4, backlogs:2, feeDue:0, feeDate:'—', scholarship:'None', placement:'Registered' } },
+  S1329:{ name:'Ananya Iyer',  program:'B.Tech CSE', year:3, hostel:'Block C · Room 118', rec:{ attendance:81, cgpa:8.0, cgpaPrev:8.2, backlogs:0, feeDue:35000, feeDate:'10 Oct', scholarship:'SC/ST · pending', placement:'Registered' } },
+  S1356:{ name:'Ishaan Malhotra',program:'BBA',      year:2, hostel:'Block B · Room 219', rec:{ attendance:64, cgpa:6.5, cgpaPrev:7.0, backlogs:1, feeDue:0, feeDate:'—', scholarship:'None', placement:'Not yet eligible' } },
+  S1381:{ name:'Meera Nair',   program:'B.Tech ECE', year:2, hostel:'Block A · Room 305', rec:{ attendance:90, cgpa:9.1, cgpaPrev:9.0, backlogs:0, feeDue:0, feeDate:'—', scholarship:'Merit · active', placement:'Not yet eligible' } },
+  S1404:{ name:'Tanvi Joshi',  program:'B.Tech IT',  year:4, hostel:'Day scholar',        rec:{ attendance:76, cgpa:7.8, cgpaPrev:7.8, backlogs:0, feeDue:0, feeDate:'—', scholarship:'None', placement:'Registered · 1 offer' } },
+  S1450:{ name:'Zoya Siddiqui',program:'B.Tech CSE', year:1, hostel:'Block C · Room 010', rec:{ attendance:70, cgpa:7.5, cgpaPrev:7.5, backlogs:0, feeDue:52000, feeDate:'10 Oct', scholarship:'Merit-cum-Means · pending', placement:'Not yet eligible' } },
+};
+const SEED_TEXTS = [
+  ["S1102","My attendance is 58% and I am worried I will be debarred from end-sem exams.",27,true],
+  ["S1177","The water supply in Block B hostel has been off for three days.",26,true],
+  ["S1208","I need help preparing my resume for placement season.",25,true],
+  ["S1311","I have 2 backlogs from last semester and the re-exam schedule clashes with my current exams.",24,true],
+  ["S1329","I need a fee installment option, my family cannot pay the full tuition at once.",23,true],
+  ["S1356","I have been feeling very anxious and can't sleep before exams.",22,true],
+  ["S1381","Wi-fi in my hostel room doesn't work and I can't submit assignments.",20,true],
+  ["S1404","I got an internship offer but the dates clash with my semester exams.",19,true],
+  ["S1450","My scholarship amount has not been credited yet and the fee deadline is next week.",18,true],
+  ["S1177","Mess food quality is very poor and many of us have fallen sick.",16,true],
+  ["S1102","The workload this semester is too much, 4 assignments and 2 projects due the same week.",15,true],
+  ["S1381","A senior has been harassing me in the hostel corridor.",14,true],
+  ["S1356","My attendance dropped to 62% because of a long illness, will I be allowed to sit the exams?",12,true],
+  ["S1311","Placement interview is next week and I have a lab exam clash.",11,true],
+  ["S1329","Fee pressure at home is causing me a lot of stress.",9,true],
+  ["S1208","The hostel fan and electric points in my friend's room are broken, maintenance is not responding.",7,false],
+  ["S1450","I feel lonely and homesick in the hostel, it is affecting my studies.",6,false],
+  ["S1102","My backlog re-exam registration is showing an error on the portal.",4,false],
+  ["S1177","I could not pay the semester fee because the payment portal failed twice.",3,false],
+  ["S1404","I am very stressed about placements, I have had 5 rejections.",3,false],
+  ["S1311","The attendance shown for my lab course is wrong, marked absent for classes I attended.",2,false],
+  ["S1356","The bus from the metro station is always late and I miss my first lecture.",1.5,false],
+  ["S1329","Scholarship documents were rejected without reason, deadline is this week.",1.2,false],
+  ["S1450","My roommate situation is really bad and I am not able to study in the room.",0.8,false],
+  ["S1208","I am worried about my internship stipend not being paid for two months.",0.5,false],
+];
+const FR_BASE = { ACA:5, WB:2.5, FIN:11, HOS:4, CAR:3, SAF:0.8 };
+const RES_BASE= { ACA:70, WB:52, FIN:120, HOS:40, CAR:60, SAF:20 };
+
+let db = null;
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){} }
+function load(){ try{ const s = localStorage.getItem(STORE_KEY); if (s){ db = JSON.parse(s); return true; } }catch(e){} return false; }
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function seed(){
+  db = { now:START - 40*DAY, nextCase:1001, nextTask:5001, cases:[], sla:JSON.parse(JSON.stringify(SLA_DEFAULT)) };
+  const rnd = mulberry32(11);
+  const all = [
+    ["S1234","I could not register for my elective course, the portal shows an error.",21,true,{rating:4}],
+    ["S1234","My scholarship amount has not been credited and the fee deadline is next week.",30,true,{rating:3}],
+  ].concat(SEED_TEXTS).sort((a,b)=>b[2]-a[2]);
+  all.forEach(([sid,text,daysAgo,closed,o]) => {
+    db.now = START - daysAgo*DAY;
+    const a = analyze(text, sid, {});
+    const c = createCase(sid, text, a, { share:true, records:true }, a.routed, true);
+    c.tasks.forEach(t => {
+      const fr = FR_BASE[t.dept] * (0.45 + rnd()*1.3);
+      const res = RES_BASE[t.dept] * (0.5 + rnd()*1.1);
+      if (rnd() < (t.dept === 'HOS' ? .35 : .12)) t.reassigns = 1;
+      if (closed){
+        t.ackAt = t.firstResponseAt = c.createdAt + fr*HOUR;
+        t.resolvedAt = c.createdAt + Math.max(res, fr+2)*HOUR;
+        t.status = 'Resolved';
+        const sla = db.sla[t.level];
+        if (fr > sla.fr) t.frBreach = true;
+        if (res > sla.res) t.resBreach = true;
+        tl(c, t.agent, DEPTS[t.dept].team+' acknowledged the request.', 'all', 'staff', t.firstResponseAt);
+        tl(c, t.agent, DEPTS[t.dept].team+' marked their task resolved.', 'all', 'staff', t.resolvedAt);
+      } else {
+        const ackAt = c.createdAt + fr*HOUR;
+        if (ackAt < START && rnd() < .6){ t.ackAt = t.firstResponseAt = ackAt; t.status = 'In Progress'; tl(c, t.agent, DEPTS[t.dept].team+' acknowledged and started work.', 'all','staff', ackAt); }
+      }
+    });
+    if (closed){
+      c.closed = true; c.closedAt = Math.max.apply(null, c.tasks.map(t=>t.resolvedAt)) + 4*HOUR;
+      const rating = (o && o.rating) || (3 + Math.floor(rnd()*3));
+      c.feedback.push({ at:c.closedAt, answer: rating >= 3 ? 'Yes' : 'Partially', rating });
+      tl(c, 'Student', 'Feedback: issue resolved · rating '+rating+'/5. Case closed.', 'all', 'student', c.closedAt);
+    }
+  });
+  db.cases.forEach(c => { normConsent(c);
+    if (/harassing/.test(c.text)) c.consent.anonymous = true;
+    if (/Fee pressure/.test(c.text)) c.consent.records.academic = false;
+    if (/lonely and homesick/.test(c.text)) c.consent.teams.HOS = false; });
+  db.now = START;
+  checkSLA(true);
+  save();
+}
+
+/* =====================================================================
+   CASE OPERATIONS
+   ===================================================================== */
+const stu = id => STUDENTS[id];
+function tl(c, actor, text, vis, kind, at){ c.timeline.push({ at: at || db.now, actor, text, vis: vis || 'all', kind: kind || 'system' }); c.timeline.sort((a,b)=>a.at-b.at); }
+function tick(mins){ db.now += (mins||6)*MIN; checkSLA(); }
+function getCase(id){ return db.cases.find(c => c.id === id); }
+function openTasks(c){ return c.tasks.filter(t => t.status !== 'Resolved'); }
+function caseScore(c){ const o = openTasks(c); return o.length ? Math.max.apply(null, o.map(t=>t.score)) : c.score; }
+function caseLevel(c){ return levelOf(caseScore(c)); }
+function primaryDept(c){ const s = c.tasks.slice().sort((a,b)=>(b.share||0)-(a.share||0)); return s[0] ? s[0].dept : 'ACA'; }
+function taskById(c,id){ return c.tasks.find(t=>t.id===id); }
+
+function createCase(studentId, text, a, consent, include, silent){
+  const c = { id:'CS'+(db.nextCase++), studentId, createdAt:db.now, text, updates:[], score:a.score, analysis:a,
+    consent: consent || { share:true, records:true }, tasks:[], timeline:[], feedback:[], checkins:[], reopenCount:0, closed:false, closedAt:null };
+  db.cases.push(c); normConsent(c);
+  tl(c, 'Student', 'Request submitted.', 'all', 'student');
+  if (!silent) tl(c, 'Student', 'Consent recorded. '+consentText(c.consent, include), 'all', 'student');
+  const labels = include.map(k => DEPTS[k].name+' '+a.conf[k]+'%').join(' · ');
+  tl(c, 'AI Triage', 'Understood as: '+labels+'. Overall urgency '+a.level+' ('+a.score+'/100).', 'all', 'ai');
+  if (a.riskFlag === 'crit') tl(c, 'AI Triage', 'Risk indicator detected. On-call counsellor paged for human review within 1 hour. The AI flags risk; it does not diagnose.', 'staff', 'sla');
+  if (a.riskFlag === 'safety') tl(c, 'AI Triage', 'Safety concern detected. Student Safety Cell alerted for same-day response.', 'staff', 'sla');
+  include.forEach(k => {
+    const sc = a.deptScores[k] != null ? a.deptScores[k] : Math.round(a.score*0.85);
+    addTask(c, k, sc, 'AI triage', a.shares[k] || 0.2, silent);
+  });
+  return c;
+}
+
+function extractFor(c, k){ return extractText([c.text].concat(c.updates.map(u=>u.text)).join(' '), k); }
+function extractText(txt, k){
+  const sents = txt.split(/(?<=[.!?])\s+|,\s+(?=and |but |because )/);
+  const pick = sents.filter(s => LEX[k].some(([re]) => re.test(s.toLowerCase())));
+  return pick.length ? pick.join(' ') : '';
+}
+
+function addTask(c, dept, score, source, share, silent, context){
+  const t = { id:'TSK'+(db.nextTask++), dept, score:Math.min(100,Math.round(score)), level:levelOf(score), share: share || 0,
+    status:'New', createdAt:db.now, slaStart:db.now, ackAt:null, firstResponseAt:null, resolvedAt:null,
+    agent:DEPTS[dept].agent, source, special:false, escalated:false, reassigns:0, frBreach:false, resBreach:false, context: context || '' };
+  c.tasks.push(t);
+  tl(c, 'Workflow', 'Task '+t.id+' assigned to '+DEPTS[dept].team+' ('+t.agent+') · priority '+t.level+(source !== 'AI triage' ? ' · via '+source : '')+'.', 'all', 'system');
+  return t;
+}
+function setScore(t, s){ t.score = Math.min(100, Math.round(s)); t.level = levelOf(t.score); }
+function dueFR(t){ return t.slaStart + db.sla[t.level].fr*HOUR; }
+function dueRes(t){ return t.slaStart + db.sla[t.level].res*HOUR; }
+
+function escalate(c, t, why, auto){
+  const before = t.level;
+  const idx = Math.min(3, LEVELS.indexOf(t.level)+1);
+  setScore(t, Math.max(t.score, LEVEL_MIN[LEVELS[idx]] + 5));
+  t.escalated = true; t.special = true;
+  tl(c, auto ? 'SLA Engine' : 'Workflow', (auto ? 'Auto-escalation: ' : 'Escalated: ')+why+' '+DEPTS[t.dept].team+' task '+before+' → '+t.level+'. '+SUPERVISOR+' notified.', 'staff', 'sla');
+}
+
+function checkSLA(silent){
+  if (!db) return;
+  db.cases.forEach(c => {
+    if (c.closed) return;
+    c.tasks.forEach(t => {
+      if (t.status === 'Resolved') return;
+      if (!t.ackAt && !t.frBreach && db.now > dueFR(t)){ t.frBreach = true; escalate(c, t, 'first-response target missed.', true); }
+      if (!t.resBreach && db.now > dueRes(t)){ t.resBreach = true; escalate(c, t, 'resolution target missed.', true); }
+    });
+  });
+}
+
+function caseStatus(c){
+  if (c.closed) return 'Closed';
+  const o = openTasks(c);
+  if (!o.length) return 'Resolved';
+  if (o.some(t => t.status === 'Awaiting Student') && !o.some(t=>t.status==='In Progress')) return 'Awaiting Student';
+  if (o.some(t => t.status === 'In Progress' || t.status === 'Acknowledged' || t.status === 'Reopened') || c.tasks.some(t=>t.status==='Resolved')) return c.reopenCount ? 'Reopened' : 'In Progress';
+  return 'Assigned';
+}
+function caseHealth(c){
+  if (c.closed) return { k:'grey', t:'Closed' };
+  const o = openTasks(c);
+  if (o.some(t => t.frBreach || t.resBreach || t.escalated)) return { k:'red', t:'Escalation required' };
+  if (o.some(t => t.special) || o.some(t => (db.now - t.slaStart) / (dueRes(t) - t.slaStart) > .75)) return { k:'amber', t:'Needs attention' };
+  if (!o.length) return { k:'blue', t:'Awaiting feedback' };
+  return { k:'green', t:'On track' };
+}
+function refreshCaseState(c, prevLevel){
+  const now = caseLevel(c);
+  if (prevLevel && prevLevel !== now) tl(c, 'Priority Engine', 'Overall case urgency recalculated: '+prevLevel+' → '+now+' (highest open department task). Other department priorities are unchanged.', 'all', 'ai');
+  if (!openTasks(c).length && !c.closed && !c.resolvedLogged){ c.resolvedLogged = true; tl(c, 'Workflow', 'All department tasks resolved. Case moved to Resolved; feedback requested from student.', 'all', 'system'); }
+}
+
+function reassess(c, text, mode){
+  const prevLevel = caseLevel(c), prevScore = caseScore(c);
+  const full = [c.text].concat(c.updates.map(u=>u.text)).concat([text]).join(' ');
+  const a = analyze(full, c.studentId, { reopen: mode === 'reopen', exclude:c.id });
+  const r = analyze(text, c.studentId, { exclude:c.id });
+  let target = DKEYS.filter(k => r.conf[k] >= THRESH.review);
+  if (!target.length) target = [primaryDept(c)];
+  const bump = mode === 'reopen' ? 14 : mode === 'partial' ? 6 : 10;
+  const base = Math.min(100, Math.max(a.score, prevScore + bump));
+  c.updates.push({ at:db.now, text, kind:mode });
+  c.score = base;
+  target.forEach(k => {
+    let t = c.tasks.find(x => x.dept === k);
+    if (!t){ const nt = addTask(c, k, base, 'Re-triage', .3); nt.special = true; nt.context = text; return; }
+    setScore(t, Math.max(t.score + (mode==='partial'?6:15), base));
+    t.special = true; t.context = text;
+    if (t.status === 'Resolved'){ t.status = 'Reopened'; t.resolvedAt = null; t.ackAt = null; t.slaStart = db.now; t.frBreach = false; t.resBreach = false; }
+  });
+  const newLevel = caseLevel(c);
+  const why = r.reasons.concat(mode === 'reopen' ? ['Student reports the issue is still unresolved'] : []).filter((x,i,arr)=>arr.indexOf(x)===i).slice(0,4);
+  tl(c, 'AI Triage', 'Re-triage after student '+(mode === 'checkin' ? 'check-in' : 'feedback')+': urgency '+prevLevel+' → '+newLevel+'.\nWhy: '+(why.join('; ') || 'unresolved concern')+'.\nRoutes to: '+target.map(k=>DEPTS[k].team).join(', ')+' (flagged "Needs special attention").', 'all', 'ai');
+  if (LEVELS.indexOf(newLevel) > LEVELS.indexOf(prevLevel) && LEVELS.indexOf(newLevel) >= 2) tl(c, 'Workflow', 'Urgency increased to '+newLevel+'. '+SUPERVISOR+' notified.', 'staff', 'sla');
+}
+
+/* =====================================================================
+   AI CONTEXT SUMMARY (role-aware)
+   ===================================================================== */
+function aiSummary(c, viewer){
+  const s = stu(c.studentId); const cons = normConsent(c); const anon = displayName(c, viewer) !== s.name; const first = anon ? 'The student' : s.name.split(' ')[0];
+  const seeMsg = canSeeMessage(c, viewer);
+  const depts = c.tasks.map(t=>t.dept);
+  const sensitive = viewer === 'WB' || viewer === 'SAF';
+  const lines = [], sources = ['Current case '+c.id], withheld = [];
+  lines.push(first+(anon?' (name hidden by choice)':' ('+s.program+', Year '+s.year+')')+' opened this case '+ago(c.createdAt)+'. It involves '+listJoin(depts.map(k=>DEPTS[k].name))+'; overall urgency is '+caseLevel(c)+'.');
+  const hk = sensitive || viewer === 'DEAN' ? depts : [viewer];
+  const hits = [];
+  hk.forEach(k => (c.analysis.hits[k]||[]).forEach(h => { if (!hits.includes(h)) hits.push(h); }));
+  const hitsU = hits.filter(h => !hits.some(o => o !== h && o.includes(h))); hits.length = 0; hitsU.forEach(h => hits.push(h));
+  if (!seeMsg){ hits.length = 0; withheld.push('message details (student chose not to share with your team)'); }
+  if (safetyOverride(c) && sensitive && cons.teams[viewer] === false) lines.push('Shared under the safety exception because of a risk indicator.');
+  if (sensitive && hits.length) lines.push('Student describes: '+hits.slice(0,6).map(h=>'"'+h+'"').join(', ')+'.');
+  else if (hits.length) lines.push('Relevant to '+(viewer==='DEAN'?'the case':DEPTS[viewer].team)+': '+hits.slice(0,5).map(h=>'"'+h+'"').join(', ')+'.');
+  if (c.reopenCount) lines.push('The student reopened this case '+c.reopenCount+'×. Latest: "'+c.updates.filter(u=>u.kind==='reopen').slice(-1).map(u=>u.text)[0]+'"');
+  // related history
+  const focus = (sensitive || viewer === 'DEAN') ? depts : [viewer];
+  const prev = db.cases.filter(p => p.studentId === c.studentId && p.id !== c.id && p.tasks.some(t => focus.includes(t.dept)))
+    .filter(p => sensitive || !p.tasks.every(t => t.dept === 'WB'));
+  const prevTotal = prev.length;
+  const histOK = cons.records.history || (sensitive && safetyOverride(c));
+  if (prev.length && !histOK){ withheld.push(prev.length+' related past case(s) (student did not consent)'); prev.length = 0; }
+  if (prev.length){
+    lines.push('Related history: '+prev.map(p => listJoin(p.tasks.map(t=>DEPTS[t.dept].name))+' case '+p.id+' ('+(p.closed?'resolved':'open')+', '+ago(p.createdAt)+')').join('; ')+'.');
+    sources.push(prev.length+' related past case(s)');
+  }
+  const others = db.cases.filter(p => p.studentId === c.studentId && p.id !== c.id).length - prevTotal;
+  if (others > 0) withheld.push(others+' unrelated past case(s)');
+  // records — need-to-know
+  const r = s.rec; const useAca = viewer==='ACA' || ((sensitive||viewer==='DEAN') && depts.includes('ACA'));
+  const useFin = viewer==='FIN' || ((sensitive||viewer==='DEAN') && depts.includes('FIN'));
+  const acaOK = viewer === 'ACA' || cons.records.academic, finOK = viewer === 'FIN' || cons.records.financial;
+  if (useAca && acaOK){ lines.push('Academic record: attendance '+r.attendance+'%'+(r.attendance<75?' (below the 75% rule)':'')+', CGPA '+r.cgpa+(r.cgpaPrev!==r.cgpa?' (was '+r.cgpaPrev+' last semester)':'')+', '+r.backlogs+' backlog(s).'); sources.push('Academic record'); }
+  if (useFin && finOK){ lines.push('Financial record: '+(r.feeDue?'₹'+r.feeDue.toLocaleString('en-IN')+' fee due by '+r.feeDate:'no dues')+'; scholarship: '+r.scholarship+'.'); sources.push('Fee & scholarship record'); }
+  if (useAca && !acaOK) withheld.push('attendance & grades (student did not consent)');
+  if (useFin && !finOK) withheld.push('fee & scholarship record (student did not consent)');
+  if (viewer === 'HOS'){ lines.push('Residence: '+s.hostel+'.'); sources.push('Hostel record'); }
+  if (viewer === 'CAR'){ lines.push('Placement status: '+r.placement+'.'); sources.push('Placement record'); }
+  if (useAca && useFin && acaOK && finOK && r.cgpaPrev > r.cgpa && r.feeDue) lines.push('Pattern: the CGPA dip lines up with an unpaid fee and pending scholarship, which matches the student\'s own account.');
+  ['HOS','CAR'].forEach(k => { if (viewer !== k && !depts.includes(k)) withheld.push(DEPTS[k].name.toLowerCase()+' record (not relevant)'); });
+  if (!sensitive) withheld.push('counselling notes and the full student message (Counselling only)');
+  // status
+  const st = c.tasks.map(t => DEPTS[t.dept].team+': '+t.status).join(' · ');
+  // next action
+  const my = c.tasks.find(t => t.dept === viewer && t.status !== 'Resolved');
+  let next = '';
+  if (c.analysis.riskFlag === 'crit' && viewer === 'WB' && my && !my.ackAt) next = 'Contact the student within 1 hour and follow the institution\'s crisis protocol. Share Tele-MANAS (14416) as a 24×7 option.';
+  else if (my && my.special && my.context) next = 'The student raised this again. Address their latest concern first: "'+my.context.slice(0,120)+'"';
+  else if (my && my.escalated) next = 'This task was escalated after a missed SLA target. Respond to the student today.';
+  else if (my && !my.ackAt) next = 'Acknowledge your task to meet the '+db.sla[my.level].fr+'h first-response target ('+fmtLeft(dueFR(my)-db.now)+').';
+  else if (my){ const o = openTasks(c).filter(t=>t.dept!==viewer); next = o.length ? 'Coordinate with '+o.map(t=>DEPTS[t.dept].team).join(' and ')+' (still open) so the student gets one joined-up plan.' : 'You are the last open task. Resolving it sends the student the feedback form.'; }
+  else next = openTasks(c).length ? 'Monitor: '+openTasks(c).length+' task(s) still open.' : 'Awaiting student feedback.';
+  return { lines, sources, withheld, status:st, next };
+}
+
+/* =====================================================================
+   UTIL
+   ===================================================================== */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function listJoin(a){ a = a.filter((x,i)=>a.indexOf(x)===i); return a.length < 2 ? a.join('') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function fmtTime(ms){ const d = new Date(ms); return d.toLocaleString('en-IN',{ day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Asia/Kolkata' }); }
+function fmtDur(ms){ ms = Math.abs(ms); const h = ms/HOUR; if (h < 1) return Math.max(1,Math.round(ms/MIN))+'m'; if (h < 48) return Math.round(h)+'h'; return (h/24).toFixed(1).replace(/\.0$/,'')+'d'; }
+function fmtLeft(ms){ return ms >= 0 ? fmtDur(ms)+' left' : 'overdue by '+fmtDur(ms); }
+function ago(ms){ const d = db.now - ms; if (d < HOUR) return 'just now'; if (d < DAY) return Math.round(d/HOUR)+'h ago'; const days = Math.round(d/DAY); return days+(days===1?' day':' days')+' ago'; }
+const pill = l => '<span class="pill p-'+l+'">'+l+'</span>';
+const deptTag = k => '<span class="dept"><i class="dot" style="background:'+DEPTS[k].color+'"></i>'+esc(DEPTS[k].name)+'</span>';
+function statusChip(s){ const m = { 'New':'s-blue','Assigned':'s-blue','Acknowledged':'s-blue','In Progress':'s-amber','Awaiting Student':'s-amber','Reopened':'s-red','Resolved':'s-green','Closed':'','Needs review':'s-amber' }; return '<span class="s '+(m[s]||'')+'">'+esc(s)+'</span>'; }
+function healthChip(h){ return '<span class="s s-'+h.k+'">'+esc(h.t)+'</span>'; }
+function slaCell(t){
+  if (t.status === 'Resolved') return '<span class="s s-green">Met</span>'.replace('Met', (t.resBreach?'Resolved late':'Resolved in '+fmtDur(t.resolvedAt - t.createdAt)));
+  if (!t.ackAt){ const l = dueFR(t)-db.now; return '<span class="s '+(l<0?'s-red':l<HOUR*2?'s-amber':'s-green')+'">Response '+fmtLeft(l)+'</span>'; }
+  const l = dueRes(t)-db.now, used = (db.now - t.slaStart)/(dueRes(t)-t.slaStart);
+  return '<span class="s '+(l<0?'s-red':used>.75?'s-amber':'s-green')+'">Resolve '+fmtLeft(l)+'</span>';
+}
+let toastTimer;
+function toast(msg){ const el = document.getElementById('toast'); el.innerHTML = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ el.hidden = true; }, 4200); }
+
+const REC_ITEMS = [
+  ['academic','Attendance & grades','Attendance %, CGPA trend and backlogs','Used by Academic Support and my counsellor.'],
+  ['financial','Fee & scholarship status','Fee dues and scholarship application status','Used by Financial Aid and my counsellor.'],
+  ['hostel','Hostel & residence details','Hostel block and room','Used by Hostel & Estates and my counsellor.'],
+  ['history','My past support requests','Earlier requests to any team','Saves me from answering the same questions again.'],
+];
+function defaultConsent(){ const t = {}; DKEYS.forEach(k => t[k] = true); return { teams:t, records:{ academic:true, financial:true, hostel:false, history:true }, anonymous:false, updatedAt:null }; }
+function normConsent(c){
+  const x = c.consent || {}; if (x.teams) return x;
+  const n = defaultConsent();
+  if (x.records === false) n.records = { academic:false, financial:false, hostel:false, history:false };
+  if (x.share === false) DKEYS.forEach(k => { if (k !== 'WB') n.teams[k] = false; });
+  c.consent = n; return n;
+}
+function safetyOverride(c){ return !!(c.analysis && (c.analysis.riskFlag === 'crit' || c.analysis.riskFlag === 'safety')); }
+function canSeeMessage(c, viewer){ if (viewer === 'DEAN') return true; if (safetyOverride(c) && (viewer === 'WB' || viewer === 'SAF')) return true; return normConsent(c).teams[viewer] !== false; }
+function displayName(c, viewer){ if (normConsent(c).anonymous && viewer !== 'WB' && viewer !== 'SAF' && !(viewer === 'DEAN' && safetyOverride(c))) return 'Anonymous student'; return stu(c.studentId).name; }
+function consentText(cons, teams){
+  const yes = teams.filter(k => cons.teams[k] !== false).map(k => DEPTS[k].team), no = teams.filter(k => cons.teams[k] === false).map(k => DEPTS[k].team);
+  const recs = REC_ITEMS.filter(r => cons.records[r[0]]).map(r => r[1].toLowerCase());
+  return 'Message shared with '+(yes.length ? listJoin(yes) : 'no team')+(no.length ? '; not with '+listJoin(no) : '')+'. Records allowed: '+(recs.length ? listJoin(recs) : 'none')+'. Name '+(cons.anonymous ? 'hidden from non-counselling teams' : 'visible to teams on the case')+'.';
+}
+function logAccess(c, team){
+  c.access = c.access || [];
+  const last = c.access.filter(a => a.team === team).slice(-1)[0];
+  if (last && db.now - last.at < HOUR) return;
+  c.access.push({ at:db.now, team, who: team === 'DEAN' ? SUPERVISOR : DEPTS[team].agent });
+}
+function consentControls(cons, teams, text){
+  let h = '<div class="consent"><h3>Who sees my message</h3>';
+  teams.forEach(k => {
+    const ex = k === 'WB' || k === 'SAF' ? text : extractText(text, k); const on = cons.teams[k] !== false;
+    h += '<div class="crow"><label class="chk small"><input type="checkbox" data-a="cons" data-v="teams.'+k+'" '+(on?'checked':'')+'><span>Share with <b>'+esc(DEPTS[k].team)+'</b> <span class="tag">'+(k==='WB'||k==='SAF'?'full message':'only the relevant part')+'</span></span></label>'+
+      '<details><summary>Preview what they will see</summary><div class="quote small" style="margin-top:6px">'+(on ? esc(ex || '(Nothing matched. They only see that you asked for their help.)') : '<i>They see only: "Student requested support from your team."</i>')+'</div></details></div>';
+  });
+  h += '<p class="tiny muted" style="margin:6px 0 0">Unticked teams still get a task to help you, but without your words.</p>';
+  h += '<h3>Records teams may use</h3>';
+  REC_ITEMS.forEach(([key,label,desc,use]) => { h += '<label class="chk small"><input type="checkbox" data-a="cons" data-v="records.'+key+'" '+(cons.records[key]?'checked':'')+'><span><b>'+label+'</b><br><span class="tiny muted">'+desc+'. '+use+'</span></span></label>'; });
+  h += '<h3>My identity</h3>'+
+    '<label class="chk small"><input type="radio" name="anon-'+(text.length)+'" data-a="cons" data-v="anonymous" value="0" '+(!cons.anonymous?'checked':'')+'><span>Show my name to the teams on my case</span></label>'+
+    '<label class="chk small"><input type="radio" name="anon-'+(text.length)+'" data-a="cons" data-v="anonymous" value="1" '+(cons.anonymous?'checked':'')+'><span>Keep me anonymous to everyone except my counsellor</span></label>';
+  h += '<div class="banner warn small" style="margin-top:10px"><div><b>Safety exception.</b> If there is a risk to your life or safety, Counselling and the Safety Cell can see what they need to keep you safe, even if you untick them. You will be told when this happens.</div></div>';
+  h += '<p class="tiny muted" style="margin:8px 0 0">You can change these choices at any time from your case page. Every time a staff member opens your case, it is logged and shown to you.</p></div>';
+  return h;
+}
+
+const DEPT_DESC = {
+  ACA:'Attendance, backlogs, exam clashes, deadline extensions and study plans.',
+  WB:'Counselling for stress, anxiety, loneliness and crisis support.',
+  FIN:'Fees, installments, scholarships and stipends.',
+  HOS:'Hostel rooms, mess, wi-fi, water, transport and campus facilities.',
+  CAR:'Placements, internships, interview clashes and resumes.',
+  SAF:'Harassment, ragging, threats and discrimination. Same-day response.',
+  DEAN:'Oversees every team, escalation and SLA breach.' };
+const SIGNAL_LABEL = { ACA:'Academic impact', WB:'Emotional wellbeing concern', FIN:'Financial difficulty', HOS:'Campus / hostel issue', CAR:'Career concern', SAF:'Safety concern' };
+function highlight(text, a, only){
+  const low = String(text).toLowerCase().replace(/[’‘]/g,"'"); const ranges = [];
+  DKEYS.forEach(k => { if (only && !only.includes(k)) return; if (a.conf[k] < THRESH.review) return;
+    (a.hits[k]||[]).forEach(h => { if (!h) return; let i = low.indexOf(h); while (i >= 0){ ranges.push([i, i+h.length, k]); i = low.indexOf(h, i+h.length); } }); });
+  ranges.sort((x,y) => x[0]-y[0] || (y[1]-y[0])-(x[1]-x[0]));
+  let out = '', pos = 0;
+  ranges.forEach(([st,en,k]) => { if (st < pos) return; out += esc(text.slice(pos,st)) + '<mark class="hl" style="background:'+DEPTS[k].color+'26;border-bottom:2px solid '+DEPTS[k].color+'" title="'+DEPTS[k].name+'">'+esc(text.slice(st,en))+'</mark>'; pos = en; });
+  return out + esc(text.slice(pos));
+}
+function signalChips(a, include){
+  const chips = (include || a.routed).map(k => SIGNAL_LABEL[k]+' detected');
+  if (a.signals.time >= 65) chips.push('Time pressure detected');
+  if (a.riskFlag === 'crit') chips.push('Risk language: human review');
+  else if (a.riskFlag === 'safety') chips.push('Safety risk: Safety Cell alerted');
+  if (a.signals.hist > 0) chips.push('Repeated / unresolved concern');
+  return '<div class="chips">'+chips.map(c => '<span class="sigchip">✓ '+esc(c)+'</span>').join('')+'</div>';
+}
+
+/* =====================================================================
+   UI STATE
+   ===================================================================== */
+const ui = { role:'student', view:'home', caseId:null, studentId:'S1234', staffDept:'WB', draft:'', triage:null, include:null, consent:defaultConsent(), caseConsent:null, caseConsentId:null, attachTo:null, panel:null, adminTab:'dash' };
+try { const r = localStorage.getItem('sampark-role'); if (r) ui.role = r; const d = localStorage.getItem('sampark-dept'); if (d) ui.staffDept = d; } catch(e){}
+
+const DEMO = {
+  multi: "I have been struggling to keep up with classes because my family's financial situation has become difficult, and I have been feeling extremely overwhelmed.",
+  hostel: "The wi-fi in my hostel room has not worked for a week and I can't submit my assignments.",
+  risk: "Everything feels hopeless and I have been having thoughts of self-harm. I don't know who to talk to.",
+  fee: "My fee payment failed and the last date is tomorrow.",
+  reopen: "The issue is still not resolved. My exam is tomorrow and I might be debarred because of attendance.",
+};
+
+/* =====================================================================
+   RENDER: NAV
+   ===================================================================== */
+function renderNav(){
+  const n = document.getElementById('nav');
+  const b = (view, label, count, extra) => '<button data-a="go" data-v="'+view+'" aria-current="'+(ui.view===view)+'"'+(extra||'')+'><span>'+label+'</span>'+(count!=null?'<span class="count">'+count+'</span>':'')+'</button>';
+  let h = '';
+  if (ui.role === 'student'){
+    const s = stu(ui.studentId); const mine = db.cases.filter(c=>c.studentId===ui.studentId);
+    h += '<div class="who"><b>'+esc(s.name)+'</b>'+esc(s.program)+' · Year '+s.year+' · '+ui.studentId+'</div>';
+    h += '<h6>Signed in as</h6><select id="stuSel" aria-label="Student">'+Object.keys(STUDENTS).map(id=>'<option value="'+id+'"'+(ui.studentId===id?' selected':'')+'>'+esc(STUDENTS[id].name)+' · '+id+'</option>').join('')+'</select>';
+    h += '<h6>Service portal</h6>' + b('home','Home') + b('raise','Raise a request') + b('mycases','My support journeys', mine.filter(c=>!c.closed).length);
+  } else if (ui.role === 'staff'){
+    h += '<div class="who"><b>'+(ui.staffDept==='DEAN'?esc(SUPERVISOR):esc(DEPTS[ui.staffDept].agent))+'</b>'+(ui.staffDept==='DEAN'?'Supervisor · all departments':esc(DEPTS[ui.staffDept].team))+'</div>';
+    h += '<h6>Assignment group</h6><select id="deptSel" aria-label="Assignment group">'+DKEYS.map(k=>'<option value="'+k+'"'+(ui.staffDept===k?' selected':'')+'>'+DEPTS[k].team+' ('+DEPTS[k].name+')</option>').join('')+'<option value="DEAN"'+(ui.staffDept==='DEAN'?' selected':'')+'>Dean of Students (supervisor)</option></select>';
+    const q = queueTasks();
+    h += '<h6>Agent workspace</h6>' + b('queue', ui.staffDept==='DEAN'?'All open tasks':'My queue', q.length) + b('escal','Escalations', q.filter(x=>x.t.escalated||x.t.frBreach||x.t.resBreach).length) + b('closedq','Resolved (30 days)');
+  } else {
+    h += '<div class="who"><b>Operations admin</b>Student Services</div>';
+    h += '<h6>Insights</h6>' + b('dash','Wellbeing operations') + b('sla','SLA & thresholds');
+    h += '<h6>Platform</h6>' + b('map','ServiceNow mapping');
+  }
+  n.innerHTML = h;
+  const ss = document.getElementById('stuSel');
+  if (ss) ss.addEventListener('change', e => { ui.studentId = e.target.value; ui.view = 'home'; ui.caseId = null; ui.triage = null; ui.panel = null; render(); });
+  const sel = document.getElementById('deptSel');
+  if (sel) sel.addEventListener('change', e => { ui.staffDept = e.target.value; ui.view = 'queue'; ui.caseId = null; ui.panel = null; try{localStorage.setItem('sampark-dept', ui.staffDept)}catch(err){} render(); });
+}
+
+/* =====================================================================
+   RENDER: STUDENT
+   ===================================================================== */
+function studentHome(){
+  const s = stu(ui.studentId);
+  const mine = db.cases.filter(c=>c.studentId===ui.studentId).sort((a,b)=>b.createdAt-a.createdAt);
+  const open = mine.filter(c=>!c.closed);
+  return '<h1>Hi '+esc(s.name.split(' ')[0])+', how can we support you today?</h1>'+
+  '<p class="sub">Tell us once, in your own words. We work out which teams need to help, open one support journey, and keep you updated at every step. You never have to repeat your story.</p>'+
+  '<div class="grid2"><div class="stack">'+ raiseBox() +'</div><div class="stack">'+
+  '<div class="card"><div class="hd"><h2>Your support journeys</h2><button class="btn sm" data-a="go" data-v="mycases">View all</button></div><div class="bd stack" style="gap:10px">'+
+  (mine.length ? mine.slice(0,4).map(caseCard).join('') : '<p class="muted">No requests yet.</p>')+
+  '</div></div>'+
+  '<div class="card"><div class="bd small muted"><b style="color:var(--text)">Need to talk to someone right now?</b><br>Tele-MANAS (free, 24×7, Govt. of India): <span class="mono" style="color:var(--text)">14416</span> or <span class="mono" style="color:var(--text)">1-800-891-4416</span>. Campus counselling desk: Block A, ground floor.</div></div>'+
+  '</div></div>' + (open.length ? '' : '');
+}
+function raiseBox(){
+  return '<div class="card"><div class="hd"><h2>Raise a request</h2><span class="tiny muted">No forms, no department to pick</span></div><div class="bd stack" style="gap:12px">'+
+  '<label for="q" class="small muted">What\'s going on?</label>'+
+  '<textarea id="q" placeholder="Write in English or Hinglish, as much or as little as you like…">'+esc(ui.draft)+'</textarea>'+
+  '<div><div class="tiny muted" style="margin-bottom:6px">Example requests</div><div class="chips">'+
+  '<button class="chip" data-a="demo" data-v="multi">Classes, family finances and stress</button>'+
+  '<button class="chip" data-a="demo" data-v="fee">Fee payment failed, deadline tomorrow</button>'+
+  '<button class="chip" data-a="demo" data-v="hostel">Hostel wi-fi down, can\'t submit</button>'+
+  '<button class="chip" data-a="demo" data-v="risk">Feeling hopeless</button>'+
+  '</div></div>'+
+  '<div class="row"><button class="btn pri" data-a="analyze">Analyse my request</button><span class="tiny muted">AI suggests; people decide. Nothing is sent until you confirm.</span></div>'+
+  '</div></div>';
+}
+function caseCard(c){
+  const st = caseStatus(c);
+  return '<button class="casecard" data-a="opencase" data-v="'+c.id+'"><div><div class="row" style="gap:8px"><b class="mono">'+c.id+'</b>'+statusChip(st)+(c.reopenCount?'<span class="tag">Reopened</span>':'')+'</div>'+
+  '<div class="small" style="margin-top:4px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">'+esc(c.text)+'</div>'+
+  '<div class="row tiny muted" style="margin-top:6px;gap:12px">'+c.tasks.map(t=>deptTag(t.dept)).join('')+'<span>'+ago(c.createdAt)+'</span></div></div>'+
+  '<div>'+(c.closed?'':pill(caseLevel(c)))+'</div></button>';
+}
+function studentCases(){
+  const mine = db.cases.filter(c=>c.studentId===ui.studentId).sort((a,b)=>b.createdAt-a.createdAt);
+  return '<h1>My support journeys</h1><p class="sub">Each request is one journey, even when several teams are helping. Past journeys stay here so teams have context and you don\'t have to explain again.</p><div class="stack" style="gap:10px;max-width:820px">'+mine.map(caseCard).join('')+'</div>';
+}
+
+function triageView(){
+  const a = ui.triage; const s = stu(ui.studentId);
+  const related = db.cases.filter(c => c.studentId === ui.studentId && !c.closed && c.tasks.some(t => a.routed.includes(t.dept)));
+  let h = '<div class="crumbs"><button data-a="go" data-v="home">Home</button> / AI triage</div><h1>Here\'s what we understood</h1><p class="sub">Check this before it goes to the teams. You can add a suggested team or choose what they see.</p>';
+  if (a.riskFlag === 'crit') h += '<div class="banner crit" style="margin-bottom:16px"><div><b class="t">You don\'t have to handle this alone. A counsellor will contact you within 1 hour.</b>If you are in immediate danger, call Tele-MANAS <span class="mono">14416</span> (24×7, free) or go to the campus medical room now. This request will be marked CRITICAL and reviewed by a person, not only the AI.</div></div>';
+  if (a.riskFlag === 'safety') h += '<div class="banner crit" style="margin-bottom:16px"><div><b class="t">The Student Safety Cell will respond today.</b>Your identity is shared only with the Safety Cell. If you are in danger right now, contact campus security.</div></div>';
+  h += '<div class="grid2"><div class="stack">';
+  h += '<div class="card"><div class="hd"><h2>Your request</h2><span class="tiny muted">Highlighted words drove the decision</span></div><div class="bd"><div class="quote" style="line-height:1.8">'+highlight(ui.draft, a)+'</div><h3 style="margin-top:14px">Detected signals</h3>'+signalChips(a, ui.include)+'</div></div>';
+  h += '<div class="card ai"><div class="hd"><div><div class="ailabel">AI triage · multi-label</div><h2>Which teams this involves</h2></div><span class="tiny muted">Auto-route ≥ '+THRESH.auto+'% · human review '+THRESH.review+'–'+(THRESH.auto-1)+'% · not routed &lt; '+THRESH.review+'%</span></div><div class="bd">';
+  DKEYS.slice().sort((x,y)=>a.conf[y]-a.conf[x]).forEach(k => {
+    const c = a.conf[k]; const inc = ui.include.includes(k);
+    let route;
+    if (a.routed.includes(k)) route = '<label class="chk small"><input type="checkbox" data-a="inc" data-v="'+k+'" '+(inc?'checked':'')+'> Route'+(a.lowConfidence?' (low confidence, human review)':'')+'</label>';
+    else if (a.review.includes(k)) route = '<label class="chk small"><input type="checkbox" data-a="inc" data-v="'+k+'" '+(inc?'checked':'')+'> Possible · add?</label>';
+    else route = '<span class="tiny muted">Not routed</span>';
+    h += '<div class="conf"><div>'+deptTag(k)+'</div><div class="bar"><i style="width:'+c+'%;background:'+(c>=THRESH.auto?DEPTS[k].color:'var(--border)')+'"></i></div><div class="mono small r">'+c+'%</div><div class="route">'+route+'</div>'+(a.hits[k].length && a.conf[k] >= THRESH.review ? '<div class="matched">Matched: '+esc(a.hits[k].filter((h,i,arr)=>!arr.some(o=>o!==h&&o.includes(h))).join(', '))+'</div>' : '')+'</div>';
+  });
+  h += '<p class="tiny muted" style="margin:10px 0 0">Wellbeing is only suggested when your words show distress. A fee or hostel issue alone stays with that team.</p></div></div>';
+  h += '</div><div class="stack">';
+  h += '<div class="card ai"><div class="hd"><div><div class="ailabel">Urgency engine</div><h2>How urgent this is</h2></div>'+pill(a.level)+'</div><div class="bd">';
+  h += '<div class="row" style="margin-bottom:10px"><span class="mono" style="font-size:26px;font-weight:600">'+a.score+'</span><span class="muted">/ 100 · you never set this yourself</span></div>';
+  const S = [['Severity','sev'],['Risk indicators','risk'],['Time sensitivity','time'],['Impact (teams, functioning)','impact'],['Unresolved history','hist']];
+  S.forEach(([l,k]) => { h += '<div class="sig"><span class="small">'+l+' <span class="tiny muted">×'+WEIGHTS[k]+'</span></span><div class="bar"><i style="width:'+a.signals[k]+'%"></i></div><span class="mono small">'+a.signals[k]+'</span></div>'; });
+  h += '<ul class="small" style="margin:10px 0 0;padding-left:18px">'+a.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>';
+  h += '<div style="margin-top:12px"><h3>Priority per team</h3>';
+  ui.include.forEach(k => { const sc = a.deptScores[k] != null ? a.deptScores[k] : Math.round(a.score*.85); h += '<div class="row" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)">'+deptTag(k)+'<span class="row" style="gap:8px"><span class="tiny muted">'+(a.shares[k]?Math.round(a.shares[k]*100)+'% of concern':'added by you')+'</span>'+pill(levelOf(sc))+'</span></div>'; });
+  h += '</div><p class="tiny muted" style="margin:10px 0 0">Weights and thresholds are set by the institution (Admin → SLA & thresholds).</p></div></div>';
+  h += '<div class="card"><div class="hd"><h2>Your privacy choices</h2><span class="tiny muted">You decide who sees what</span></div><div class="bd">'+consentControls(ui.consent, ui.include, ui.draft)+'</div></div>';
+  if (related.length){
+    h += '<div class="banner info"><div style="flex:1"><b class="t">You already have an open journey with these teams</b>'+related.map(c=>'<label class="chk small"><input type="radio" name="att" data-a="attach" data-v="'+c.id+'" '+(ui.attachTo===c.id?'checked':'')+'> Add to '+c.id+' (same teams keep context)</label>').join('')+
+      '<label class="chk small"><input type="radio" name="att" data-a="attach" data-v="" '+(!ui.attachTo?'checked':'')+'> Start a new journey</label></div></div>';
+  }
+  h += '<div class="row"><button class="btn pri" data-a="submit">'+(ui.attachTo?'Add to '+ui.attachTo:'Confirm & submit')+'</button><button class="btn" data-a="go" data-v="home">Edit request</button></div>';
+  h += '</div></div>';
+  return h;
+}
+
+const STEPS = ['Submitted','AI triaged','Assigned','In progress','Resolved','Feedback','Closed'];
+function stepIndex(c){ const s = caseStatus(c); if (s==='Closed') return 7; if (s==='Resolved') return 5; if (s==='Assigned') return 2; return 3; }
+function stepper(c){
+  const i = stepIndex(c);
+  return '<div class="steps">'+STEPS.map((l,j)=>'<div class="step '+(j<i?'done':j===i?'cur':'')+'"><div class="c">'+(j<i?'✓':j+1)+'</div>'+l+(j===3&&c.reopenCount?'<div class="tiny" style="color:var(--crit)">reopened</div>':'')+'</div>').join('')+'</div>';
+}
+function nextStepText(c){
+  const s = caseStatus(c); const o = openTasks(c);
+  if (s === 'Closed') return 'This journey is closed. Thank you for your feedback.';
+  if (s === 'Resolved') return 'All teams have finished. Tell us if your issue is actually resolved. If not, we reopen this same journey.';
+  const aw = o.find(t=>t.status==='Awaiting Student'); if (aw) return DEPTS[aw.dept].team+' needs a reply from you (see the latest update).';
+  const na = o.filter(t=>!t.ackAt);
+  if (na.length) return listJoin(na.map(t=>DEPTS[t.dept].team))+' will respond by '+fmtTime(Math.min.apply(null,na.map(dueFR)))+'.';
+  return listJoin(o.map(t=>DEPTS[t.dept].team))+' '+(o.length>1?'are':'is')+' working on it. Target: '+fmtTime(Math.max.apply(null,o.map(dueRes)))+'.';
+}
+function studentCase(c){
+  const s = caseStatus(c);
+  let h = '<div class="crumbs"><button data-a="go" data-v="mycases">My support journeys</button> / '+c.id+'</div>';
+  h += '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1><span class="mono">'+c.id+'</span> · one journey, '+c.tasks.length+' team'+(c.tasks.length>1?'s':'')+'</h1><div class="row">'+statusChip(s)+(c.closed?'':pill(caseLevel(c)))+'</div></div>';
+  h += '<p class="sub">Opened '+fmtTime(c.createdAt)+'. You see the same timeline the staff see, minus their internal notes.</p>';
+  h += '<div class="card" style="margin-bottom:16px"><div class="bd">'+stepper(c)+'<div class="banner ok small" style="margin-top:12px"><div><b>Next:</b> '+esc(nextStepText(c))+'</div></div></div></div>';
+  h += '<div class="grid2"><div class="stack">';
+  // action area
+  if (s === 'Resolved') h += feedbackBox(c);
+  else if (!c.closed){
+    const aw = openTasks(c).find(t=>t.status==='Awaiting Student');
+    h += '<div class="card"><div class="hd"><h2>'+(aw?'Reply to '+esc(DEPTS[aw.dept].team):'Check-in: is the support helping?')+'</h2></div><div class="bd stack" style="gap:10px">';
+    if (aw){ h += '<textarea id="reply" placeholder="Your reply…"></textarea><div><button class="btn pri" data-a="sreply" data-v="'+aw.id+'">Send reply</button></div>'; }
+    else {
+      h += '<p class="small muted" style="margin:0">Tell us mid-way if things aren\'t working. The AI re-checks urgency straight away.</p><div class="row"><button class="btn" data-a="checkin" data-v="Yes">Yes, it\'s helping</button><button class="btn" data-a="checkin" data-v="Partially">Partially</button><button class="btn warn" data-a="checkin" data-v="No">No</button></div>';
+      if (ui.panel === 'checkin') h += '<div class="inline-panel"><label class="small" for="ck">What\'s still not working?</label><textarea id="ck" style="min-height:70px">'+(c.id===ui.demoCase?esc(DEMO.reopen):'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="checkinSend" data-v="'+ui.checkinAns+'">Send</button><button class="btn" data-a="panel" data-v="">Cancel</button></div></div>';
+    }
+    h += '</div></div>';
+  }
+  h += '<div class="card"><div class="hd"><h2>Timeline</h2></div><div class="bd">'+timeline(c,'student')+'</div></div>';
+  h += '</div><div class="stack">';
+  if (ui.caseConsentId !== c.id){ ui.caseConsent = JSON.parse(JSON.stringify(normConsent(c))); ui.caseConsentId = c.id; }
+  const acc = (c.access || []).slice().reverse();
+  h += '<div class="card"><div class="hd"><h2>Privacy & sharing</h2><span class="tiny muted">'+(c.consent.updatedAt ? 'Updated '+fmtTime(c.consent.updatedAt) : 'Set when you submitted')+'</span></div><div class="bd">'+consentControls(ui.caseConsent, c.tasks.map(t=>t.dept).filter((x,i,arr)=>arr.indexOf(x)===i), c.text)+
+    '<div class="row" style="margin-top:10px"><button class="btn pri" data-a="saveConsent">Save sharing choices</button></div></div></div>';
+  h += '<div class="card"><div class="hd"><h2>Who has opened your case</h2><span class="mono small">'+acc.length+'</span></div><div class="bd">'+(acc.length ? '<ul class="list">'+acc.slice(0,8).map(x=>'<li class="small row" style="justify-content:space-between"><span><b>'+esc(x.who)+'</b> · '+esc(x.team==='DEAN'?'Dean of Students':DEPTS[x.team].team)+'</span><span class="muted tiny">'+fmtTime(x.at)+'</span></li>').join('')+'</ul>' : '<p class="small muted" style="margin:0">No staff member has opened your case yet.</p>')+'</div></div>';
+  h += '<div class="card"><div class="hd"><h2>Teams on your journey</h2></div><div class="bd"><ul class="list">'+c.tasks.map(t =>
+    '<li><div class="row" style="justify-content:space-between">'+deptTag(t.dept)+statusChip(t.status)+'</div><div class="small muted" style="margin-top:3px">'+esc(DEPTS[t.dept].team)+' · '+esc(t.agent)+(t.source!=='AI triage'?' · <span class="tag">'+esc(t.source)+'</span>':'')+'</div><div style="margin-top:4px">'+slaCell(t)+'</div></li>').join('')+'</ul></div></div>';
+  h += '<div class="card"><div class="hd"><h2>What you told us</h2></div><div class="bd"><div class="quote small">'+esc(c.text)+'</div>'+c.updates.map(u=>'<div class="quote small" style="margin-top:8px"><span class="tiny muted">'+fmtTime(u.at)+' · '+u.kind+'</span>\n'+esc(u.text)+'</div>').join('')+'</div></div>';
+  h += '</div></div>';
+  return h;
+}
+function feedbackBox(c){
+  let h = '<div class="card" style="border-color:var(--accent)"><div class="hd"><h2>Was your issue resolved?</h2></div><div class="bd stack" style="gap:10px">'+
+    '<div class="row"><span class="small muted">Rating</span>'+[1,2,3,4,5].map(n=>'<button class="btn sm'+(ui.rating===n?' pri':'')+'" data-a="rate" data-v="'+n+'">'+n+'</button>').join('')+'</div>'+
+    '<div class="row"><button class="btn pri" data-a="fb" data-v="Yes">Yes, close it</button><button class="btn" data-a="fb" data-v="Partially">Partially</button><button class="btn danger" data-a="fb" data-v="No">No, reopen</button></div>';
+  if (ui.panel === 'fbNo' || ui.panel === 'fbPartially') h += '<div class="inline-panel"><label class="small" for="fbt">What is still wrong? We reopen this same journey and re-check urgency.</label><textarea id="fbt" style="min-height:70px">'+(ui.panel==='fbNo'?esc(DEMO.reopen):'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="fbSend" data-v="'+(ui.panel==='fbNo'?'No':'Partially')+'">Reopen journey</button><button class="btn" data-a="panel" data-v="">Cancel</button></div></div>';
+  return h + '</div></div>';
+}
+
+function timeline(c, viewer){
+  const items = c.timeline.slice().reverse().map(e => {
+    let body;
+    if (e.vis === 'staff' && viewer === 'student') return '';
+    if (e.vis === 'WB' && viewer !== 'WB' && viewer !== 'SAF'){
+      if (viewer === 'student') return '';
+      body = '<div class="hidden-box small">Confidential counselling note · visible to Counselling only</div>';
+    } else body = '<div class="txt small '+(e.vis==='WB'?'conf-box':'')+'">'+esc(e.text)+'</div>';
+    const vtag = e.vis==='staff' ? ' · <span class="tag">internal</span>' : e.vis==='WB' ? ' · <span class="tag">confidential</span>' : '';
+    return '<li class="k-'+(e.vis==='WB'?'conf':e.kind)+'"><span class="m"></span><div><div class="meta">'+fmtTime(e.at)+' · <b>'+esc(e.actor)+'</b>'+vtag+'</div>'+body+'</div></li>';
+  }).join('');
+  return '<ul class="tl">'+items+'</ul>';
+}
+
+/* =====================================================================
+   RENDER: STAFF
+   ===================================================================== */
+function queueTasks(filter){
+  const out = [];
+  db.cases.forEach(c => { if (c.closed) return; c.tasks.forEach(t => { if (t.status === 'Resolved') return; if (ui.staffDept === 'DEAN' || t.dept === ui.staffDept) out.push({ c, t }); }); });
+  out.sort((x,y) => (y.t.score - x.t.score) || (dueFR(x.t) - dueFR(y.t)));
+  return filter ? out.filter(filter) : out;
+}
+function staffQueue(mode){
+  let items = mode === 'escal' ? queueTasks(x => x.t.escalated || x.t.frBreach || x.t.resBreach) : queueTasks();
+  const title = mode === 'escal' ? 'Escalations' : ui.staffDept === 'DEAN' ? 'All open department tasks' : DEPTS[ui.staffDept].team+' · my queue';
+  let h = '<h1>'+esc(title)+'</h1><p class="sub">Sorted by department task priority, then by first-response deadline. Each row is one department\'s task inside a shared student case.</p>';
+  const dk = ui.staffDept, all = queueTasks(), mineAll = [];
+  db.cases.forEach(c => c.tasks.forEach(t => { if (dk === 'DEAN' || t.dept === dk) mineAll.push(t); }));
+  h += '<div class="card deptcard"><div><div class="tiny muted" style="text-transform:uppercase;letter-spacing:.6px">'+(dk==='DEAN'?'Supervisor':'Assignment group')+'</div><h2>'+(dk==='DEAN'?'Dean of Students':deptTag(dk)+' · '+esc(DEPTS[dk].team))+'</h2><div class="small muted">'+esc(DEPT_DESC[dk])+'</div></div><div class="small muted">Lead: <b style="color:var(--text)">'+esc(dk==='DEAN'?SUPERVISOR:DEPTS[dk].agent)+'</b></div></div>';
+  h += '<div class="kpis" style="margin-bottom:12px">'+kpi(all.length,'Open tasks','')+kpi(all.filter(x=>!x.t.ackAt).length,'New (not acknowledged)','')+kpi(all.filter(x=>x.t.escalated||x.t.frBreach||x.t.resBreach).length,'Escalated','', all.some(x=>x.t.escalated)?'crit':'')+kpi(mineAll.filter(t=>t.status==='Resolved').length,'Resolved','last 30 days')+'</div>';
+  h += '<div class="row" style="margin-bottom:10px"><div class="seg"><button aria-pressed="'+(mode!=='escal')+'" data-a="go" data-v="queue">Open</button><button aria-pressed="'+(mode==='escal')+'" data-a="go" data-v="escal">Escalated</button><button aria-pressed="false" data-a="go" data-v="closedq">Resolved</button></div></div>';
+  h += '<div class="card"><div class="tw"><table><thead><tr><th>Task</th><th>Case</th><th>Student</th><th>Short description</th><th>Task priority</th><th>Case urgency</th><th>Status</th><th>SLA</th><th>Health</th></tr></thead><tbody>';
+  if (!items.length) h += '<tr><td colspan="9" class="muted">Nothing open right now.</td></tr>';
+  items.forEach(({c,t}) => {
+    const vw = ui.staffDept === 'DEAN' ? 'DEAN' : ui.staffDept;
+    const desc = !canSeeMessage(c, vw) ? 'Details withheld by student (consent). Help requested from your team.' : (vw === 'WB' || vw === 'SAF' || vw === 'DEAN') ? c.text : (extractFor(c, t.dept) || 'Help requested from your team.');
+    h += '<tr class="click" data-a="opencase" data-v="'+c.id+'"><td class="mono small">'+t.id+(ui.staffDept==='DEAN'?'<div>'+deptTag(t.dept)+'</div>':'')+'</td><td class="mono small">'+c.id+(c.tasks.length>1?'<div class="tiny muted">+'+(c.tasks.length-1)+' team'+(c.tasks.length>2?'s':'')+'</div>':'')+'</td><td class="small">'+esc(displayName(c, ui.staffDept))+'</td><td class="small" style="max-width:320px">'+esc(desc.length>110?desc.slice(0,107)+'…':desc)+(t.special?' <span class="s s-red">Needs special attention</span>':'')+'</td><td>'+pill(t.level)+'</td><td>'+pill(caseLevel(c))+'</td><td>'+statusChip(t.status)+'</td><td>'+slaCell(t)+'</td><td>'+healthChip(caseHealth(c))+'</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+  return h;
+}
+function staffClosed(){
+  const items = [];
+  db.cases.forEach(c => c.tasks.forEach(t => { if (t.status === 'Resolved' && (ui.staffDept==='DEAN'||t.dept===ui.staffDept)) items.push({c,t}); }));
+  items.sort((a,b)=>b.t.resolvedAt-a.t.resolvedAt);
+  let h = '<h1>Resolved tasks</h1><p class="sub">Last 30 days.</p><div class="card"><div class="tw"><table><thead><tr><th>Task</th><th>Case</th><th>Student</th><th>Priority</th><th class="r">First response</th><th class="r">Resolution</th><th>Feedback</th></tr></thead><tbody>';
+  items.forEach(({c,t}) => { const f = c.feedback.slice(-1)[0]; h += '<tr class="click" data-a="opencase" data-v="'+c.id+'"><td class="mono small">'+t.id+'</td><td class="mono small">'+c.id+'</td><td class="small">'+esc(displayName(c, ui.staffDept))+'</td><td>'+pill(t.level)+'</td><td class="r mono small">'+(t.firstResponseAt?fmtDur(t.firstResponseAt-t.createdAt):'—')+'</td><td class="r mono small">'+fmtDur(t.resolvedAt-t.createdAt)+'</td><td class="small">'+(f?f.answer+(f.rating?' · '+f.rating+'/5':''):'<span class="muted">pending</span>')+'</td></tr>'; });
+  return h + '</tbody></table></div></div>';
+}
+
+function staffCase(c){
+  const v = ui.staffDept; const s = stu(c.studentId); const cons = normConsent(c); const nm = displayName(c, v); const anon = nm !== s.name; const my = c.tasks.find(t => t.dept === v && t.status !== 'Resolved') || c.tasks.find(t=>t.dept===v);
+  const sensitive = v === 'WB' || v === 'SAF';
+  const sum = aiSummary(c, v);
+  const owner = DEPTS[primaryDept(c)];
+  let h = '<div class="crumbs"><button data-a="go" data-v="queue">Queue</button> / Case '+c.id+'</div>';
+  h += '<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1><span class="mono">'+c.id+'</span> · '+esc(nm)+'</h1><div class="row">'+healthChip(caseHealth(c))+statusChip(caseStatus(c))+'</div></div>';
+  if (c.analysis.riskFlag === 'crit' && !c.closed) h += '<div class="banner crit" style="margin-bottom:14px"><div><b class="t">Risk indicator: human review required</b>The AI flagged risk language and routed this for immediate counsellor contact. It does not diagnose. Follow the campus crisis protocol.</div></div>';
+  h += '<div class="card" style="margin-bottom:16px"><div class="bd"><div class="fields">'+
+    f('Student', anon ? 'Anonymous <span class="tag">name hidden by student</span>' : esc(s.name)+' · <span class="mono">'+c.studentId+'</span>')+f('Programme', anon ? '—' : esc(s.program)+' · Y'+s.year)+f('Opened', fmtTime(c.createdAt))+
+    f('Case owner', esc(owner.agent)+' <span class="tiny muted">('+esc(owner.team)+')</span>')+f('Overall urgency', pill(caseLevel(c))+' <span class="mono tiny muted">'+caseScore(c)+'/100</span>')+
+    f('Teams', c.tasks.map(t=>deptTag(t.dept)).join(' '))+f('Reopened', c.reopenCount ? c.reopenCount+'×' : 'No')+f('Consent for your team', (canSeeMessage(c, v) ? '<span class="s s-green">Message shared</span>' : '<span class="s s-red">Message withheld</span>')+(safetyOverride(c) && (v==='WB'||v==='SAF') && cons.teams[v]===false ? ' <span class="s s-amber">safety exception</span>' : ''))+
+    '</div></div></div>';
+  h += '<div class="grid2"><div class="stack">';
+  // my task
+  if (my && v !== 'DEAN') h += myTaskCard(c, my);
+  else if (v === 'DEAN') h += '<div class="card"><div class="hd"><h2>Supervisor actions</h2></div><div class="bd row">'+openTasks(c).map(t=>'<button class="btn sm warn" data-a="esc" data-v="'+t.id+'">Escalate '+esc(DEPTS[t.dept].team)+'</button>').join('')+(openTasks(c).length?'':'<span class="muted small">No open tasks.</span>')+'</div></div>';
+  else h += '<div class="banner info small"><div>Your team has no task on this case. You can view the shared context but not act.</div></div>';
+  // AI summary
+  h += '<div class="card ai"><div class="hd"><div><div class="ailabel">AI case summary · for '+(v==='DEAN'?'Supervisor':esc(DEPTS[v].team))+'</div><h2>What you need to know</h2></div><span class="tiny muted">Generated '+fmtTime(db.now)+'</span></div><div class="bd">'+
+    sum.lines.map(l=>'<p style="margin:0 0 8px">'+esc(l)+'</p>').join('')+
+    '<div class="banner ok small" style="margin-top:10px"><div><b>Suggested next action:</b> '+esc(sum.next)+'</div></div>'+
+    '<div class="tiny muted" style="margin-top:10px"><b>Sources used:</b> '+esc(sum.sources.join(' · '))+'</div>'+
+    (sum.withheld.length?'<div class="tiny muted"><b>Withheld (role / consent / not relevant):</b> '+esc(sum.withheld.join(' · '))+'</div>':'')+
+    '</div></div>';
+  // student message
+  const extract = extractFor(c, v);
+  const seeMsg = canSeeMessage(c, v), full = sensitive || v === 'DEAN';
+  h += '<div class="card"><div class="hd"><h2>'+(full?'Student\'s message':'Relevant part of the student\'s message')+'</h2>'+(full?'':'<span class="tag">need-to-know</span>')+'</div><div class="bd">';
+  if (!seeMsg){
+    h += '<div class="banner warn small"><div><b class="t">The student chose not to share their message with your team.</b>You still have a task on this case. Ask the student what you need using "Ask student", or coordinate with the case owner ('+esc(owner.agent)+').</div></div>';
+  } else if (full){
+    if (safetyOverride(c) && cons.teams[v] === false) h += '<div class="banner warn small" style="margin-bottom:10px"><div>Shared under the <b>safety exception</b> because of a risk indicator. The student has been informed.</div></div>';
+    h += '<div class="quote" style="line-height:1.8">'+highlight(c.text, c.analysis)+'</div><div style="margin-top:10px">'+signalChips(c.analysis, c.tasks.map(t=>t.dept).filter((x,i,arr)=>arr.indexOf(x)===i))+'</div>'+c.updates.map(u=>'<div class="quote small" style="margin-top:8px"><span class="tiny muted">'+fmtTime(u.at)+' · '+u.kind+'</span>\n'+esc(u.text)+'</div>').join('');
+  } else {
+    h += '<div class="quote">'+esc(extract || '(No sentence matched your department. Context was shared by handoff.)')+'</div>'+(my&&my.context&&my.context!==extract?'<div class="quote small" style="margin-top:8px"><span class="tiny muted">Handoff / update context</span>\n'+esc(my.context)+'</div>':'')+'<p class="tiny muted" style="margin:8px 0 0">The full message stays with Counselling, as the student chose.</p>';
+  }
+  h += '</div></div>';
+  h += '</div><div class="stack">';
+  // linked tasks
+  h += '<div class="card"><div class="hd"><h2>Department tasks on this case</h2><span class="tiny muted">Case urgency = highest open task</span></div><div class="tw"><table><thead><tr><th>Team</th><th>Priority</th><th>Share</th><th>Status</th><th>SLA</th></tr></thead><tbody>'+
+    c.tasks.map(t=>'<tr><td>'+deptTag(t.dept)+'<div class="tiny muted">'+esc(t.agent)+(t.source!=='AI triage'?' · '+esc(t.source):'')+(t.reassigns?' · reassigned':'')+'</div></td><td>'+pill(t.level)+(t.escalated?'<div class="tiny" style="color:var(--crit)">escalated</div>':'')+'</td><td class="mono small">'+(t.share?Math.round(t.share*100)+'%':'—')+'</td><td>'+statusChip(t.status)+'</td><td>'+slaCell(t)+'</td></tr>').join('')+
+    '</tbody></table></div></div>';
+  // consent card
+  const teamsOn = c.tasks.map(t=>t.dept).filter((x,i,arr)=>arr.indexOf(x)===i);
+  h += '<div class="card"><div class="hd"><h2>Student consent</h2><span class="tiny muted">'+(cons.updatedAt?'Updated '+fmtTime(cons.updatedAt):'At submission')+'</span></div><div class="bd small">'+
+    '<div style="margin-bottom:8px"><b>Message shared with</b><div class="row" style="gap:6px;margin-top:4px">'+teamsOn.map(k=>'<span class="s '+(cons.teams[k]!==false?'s-green':'s-red')+'">'+esc(DEPTS[k].team)+(cons.teams[k]!==false?'':' · withheld')+'</span>').join('')+'</div></div>'+
+    '<div style="margin-bottom:8px"><b>Records allowed</b><div class="row" style="gap:6px;margin-top:4px">'+REC_ITEMS.map(r=>'<span class="s '+(cons.records[r[0]]?'s-green':'')+'">'+r[1]+(cons.records[r[0]]?'':' · no')+'</span>').join('')+'</div></div>'+
+    '<div><b>Identity:</b> '+(cons.anonymous?'anonymous to non-counselling teams':'name visible to teams on the case')+'</div>'+
+    (safetyOverride(c)?'<div class="banner warn small" style="margin-top:8px"><div>Safety exception active: Counselling and the Safety Cell can see what is needed to keep the student safe.</div></div>':'')+
+    '<details style="margin-top:8px"><summary>Access log ('+((c.access||[]).length)+')</summary><ul class="list">'+(c.access||[]).slice().reverse().slice(0,8).map(x=>'<li class="tiny">'+fmtTime(x.at)+' · '+esc(x.who)+'</li>').join('')+'</ul><p class="tiny muted" style="margin:4px 0 0">The student can see this log.</p></details>'+
+    '</div></div>';
+  // triage
+  const a = c.analysis;
+  h += '<div class="card"><div class="hd"><h2>AI triage record</h2></div><div class="bd"><details><summary>Confidence scores and urgency signals</summary><div style="margin-top:10px">'+
+    DKEYS.slice().sort((x,y)=>a.conf[y]-a.conf[x]).map(k=>'<div class="hbar"><span class="small">'+DEPTS[k].name+'</span><div class="bar"><i style="width:'+a.conf[k]+'%;background:'+(a.conf[k]>=THRESH.auto?DEPTS[k].color:'var(--border)')+'"></i></div><span class="mono small">'+a.conf[k]+'%</span></div>').join('')+
+    '<ul class="small" style="padding-left:18px">'+a.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul></div></details></div></div>';
+  // activity
+  h += '<div class="card"><div class="hd"><h2>Activity</h2></div><div class="bd">';
+  if (my && v !== 'DEAN' && !c.closed){
+    h += '<div class="stack" style="gap:8px;margin-bottom:12px"><textarea id="note" style="min-height:64px" placeholder="Write a note…"></textarea><div class="row">'+
+      '<button class="btn sm pri" data-a="note" data-v="all">Message student</button><button class="btn sm" data-a="note" data-v="staff">Internal work note</button>'+(v==='WB'?'<button class="btn sm" data-a="note" data-v="WB">Confidential counselling note</button>':'')+'</div></div>';
+  }
+  h += timeline(c, v) + '</div></div>';
+  h += '</div></div>';
+  return h;
+}
+function f(l,v){ return '<div class="f"><span>'+l+'</span><div>'+v+'</div></div>'; }
+function myTaskCard(c, t){
+  const done = t.status === 'Resolved';
+  let h = '<div class="card" style="border-color:'+DEPTS[t.dept].color+'"><div class="hd"><div><div class="tiny muted">Your task · <span class="mono">'+t.id+'</span></div><h2>'+esc(DEPTS[t.dept].team)+'</h2></div><div class="row">'+pill(t.level)+statusChip(t.status)+'</div></div><div class="bd stack" style="gap:10px">';
+  if (t.special) h += '<div class="banner warn small"><div><b>Needs special attention.</b> '+(t.escalated?'Escalated. ':'')+(t.context?'Latest: "'+esc(t.context)+'"':'')+'</div></div>';
+  h += '<div class="row small"><span class="muted">First response:</span> '+(t.ackAt?'<span class="s s-green">done in '+fmtDur(t.ackAt-t.slaStart)+'</span>':slaCell(t))+'<span class="muted" style="margin-left:8px">Resolution target:</span> '+fmtTime(dueRes(t))+'</div>';
+  if (!done && !c.closed){
+    h += '<div class="row">';
+    if (!t.ackAt) h += '<button class="btn pri" data-a="ack" data-v="'+t.id+'">Acknowledge</button>';
+    else if (t.status !== 'In Progress') h += '<button class="btn pri" data-a="prog" data-v="'+t.id+'">Start work</button>';
+    h += '<button class="btn" data-a="panel" data-v="await">Ask student</button><button class="btn" data-a="panel" data-v="handoff">Warm handoff</button><button class="btn" data-a="panel" data-v="reassign">Reassign</button><button class="btn warn" data-a="esc" data-v="'+t.id+'">Escalate</button><button class="btn" data-a="panel" data-v="resolve" style="border-color:var(--accent);color:var(--accent)">Resolve</button></div>';
+    const others = DKEYS.filter(k => k !== t.dept);
+    if (ui.panel === 'handoff') h += '<div class="inline-panel"><b class="small">Warm handoff</b><p class="tiny muted" style="margin:2px 0 8px">Creates a linked task for another team with the context below. The student is told and does not have to explain again.</p><select class="inp" id="hoDept">'+others.filter(k=>!c.tasks.some(x=>x.dept===k&&x.status!=='Resolved')).map(k=>'<option value="'+k+'">'+DEPTS[k].team+'</option>').join('')+'</select><textarea id="hoNote" style="min-height:64px;margin-top:8px">'+esc('Handoff from '+DEPTS[t.dept].team+': the student needs your team\'s help with the part of this case that sits with you. Please contact them directly; they have already explained the situation to us.')+'</textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="handoff" data-v="'+t.id+'">Create handoff</button><button class="btn" data-a="panel" data-v="">Cancel</button></div></div>';
+    if (ui.panel === 'reassign') h += '<div class="inline-panel"><b class="small">Reassign this task</b><p class="tiny muted" style="margin:2px 0 8px">Use when AI routing was wrong. Reassignments are tracked to improve routing rules.</p><select class="inp" id="raDept">'+others.map(k=>'<option value="'+k+'">'+DEPTS[k].team+'</option>').join('')+'</select><div class="row" style="margin-top:8px"><button class="btn pri" data-a="reassign" data-v="'+t.id+'">Reassign</button><button class="btn" data-a="panel" data-v="">Cancel</button></div></div>';
+    if (ui.panel === 'await') h += '<div class="inline-panel"><b class="small">Ask the student</b><textarea id="awNote" style="min-height:64px;margin-top:6px">Could you share your fee receipt number so we can check the installment option?</textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="await" data-v="'+t.id+'">Send & wait for student</button><button class="btn" data-a="panel" data-v="">Cancel</button></div></div>';
+    if (ui.panel === 'resolve') h += '<div class="inline-panel"><b class="small">Resolution note (visible to student)</b><textarea id="rsNote" style="min-height:64px;margin-top:6px">'+esc(RES_TEMPL[t.dept])+'</textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="resolve" data-v="'+t.id+'">Resolve task</button><button class="btn" data-a="panel" data-v="">Cancel</button></div></div>';
+  }
+  return h + '</div></div>';
+}
+const RES_TEMPL = {
+  ACA:'Attendance condonation approved for medical/financial hardship; 2 assignment extensions granted. Mentor check-in every Friday.',
+  WB:'Two counselling sessions held; follow-up booked in 2 weeks. Student has the Tele-MANAS number for after-hours support.',
+  FIN:'Fee split into 3 installments; scholarship disbursement escalated with the state portal (expected in 10 days).',
+  HOS:'Issue fixed by estates team and verified with the student.',
+  CAR:'Met the placement officer; exam-clash letter issued to the company.',
+  SAF:'Complaint registered with the Internal Committee; interim safety measures in place.',
+};
+
+/* =====================================================================
+   RENDER: ADMIN
+   ===================================================================== */
+function metrics(){
+  const tasks = []; db.cases.forEach(c => c.tasks.forEach(t => tasks.push({c,t})));
+  const per = {}; DKEYS.forEach(k => per[k] = { open:0, closed:0, fr:[], res:[], breach:0, reassign:0, total:0, esc:0 });
+  tasks.forEach(({c,t}) => { const p = per[t.dept]; p.total++; if (t.status==='Resolved'){ p.closed++; p.res.push((t.resolvedAt-t.createdAt)/HOUR); } else p.open++;
+    if (t.firstResponseAt) p.fr.push((t.firstResponseAt-t.createdAt)/HOUR); if (t.frBreach||t.resBreach) p.breach++; if (t.reassigns) p.reassign++; if (t.escalated) p.esc++; });
+  const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+  const allFR = [].concat.apply([], DKEYS.map(k=>per[k].fr)), allRes = [].concat.apply([], DKEYS.map(k=>per[k].res));
+  const openCases = db.cases.filter(c=>!c.closed);
+  const fbs = db.cases.map(c=>c.feedback.slice(-1)[0]).filter(x=>x&&x.rating);
+  return { per, avg, tasks, openCases, avgFR:avg(allFR), avgRes:avg(allRes),
+    highOpen: openCases.filter(c=>LEVELS.indexOf(caseLevel(c))>=2).length,
+    breaches: tasks.filter(x=>x.t.frBreach||x.t.resBreach).length,
+    escalated: tasks.filter(x=>x.t.escalated).length,
+    reopened: db.cases.filter(c=>c.reopenCount).length,
+    multi: db.cases.filter(c=>c.tasks.length>1).length,
+    sat: avg(fbs.map(x=>x.rating)), reassignPct: tasks.filter(x=>x.t.reassigns).length / Math.max(1,tasks.length) };
+}
+const THEMES = [
+  ['Attendance, backlogs & exams', /attendance|backlog|debar|exam/ ],
+  ['Workload & deadlines', /workload|assignments?|projects?|submit/ ],
+  ['Fees & scholarships', /fee|scholarship|tuition|payment|stipend|install/ ],
+  ['Stress, anxiety & loneliness', /stress|anxi|overwhelm|lonely|homesick|sleep|hopeless/ ],
+  ['Hostel facilities', /hostel|wi-?fi|water|mess|fan|electric|roommate/ ],
+  ['Placements & internships', /placement|internship|interview|resume|rejection/ ],
+];
+function adminDash(){
+  const m = metrics(); const per = m.per;
+  const maxOpen = Math.max.apply(null, DKEYS.map(k=>per[k].open).concat([1]));
+  let h = '<h1>Wellbeing operations</h1><p class="sub">Live from every case and task in the system. Last 30 days.</p>';
+  h += '<div class="kpis" style="margin-bottom:16px">'+
+    kpi(m.openCases.length,'Open cases', m.multi+' of '+db.cases.length+' cases span 2+ teams')+
+    kpi(m.highOpen,'High / critical open','needs attention today', m.highOpen?'crit':'')+
+    kpi(m.avgFR.toFixed(1)+'h','Avg first response','across all teams')+
+    kpi((m.avgRes/24).toFixed(1)+'d','Avg resolution','from open to resolved')+
+    kpi(m.breaches,'SLA breaches',m.escalated+' tasks escalated', m.breaches?'crit':'')+
+    kpi(m.sat?m.sat.toFixed(1)+'/5':'—','Student satisfaction',m.reopened+' case(s) reopened')+
+    '</div>';
+  h += '<div class="grid2"><div class="stack">';
+  h += '<div class="card"><div class="hd"><h2>Department workload</h2><span class="tiny muted">tasks</span></div><div class="tw"><table><thead><tr><th>Department</th><th class="r">Open</th><th class="r">Closed</th><th class="r">Avg first response</th><th class="r">Avg resolution</th><th class="r">SLA breaches</th><th class="r">Reassigned</th></tr></thead><tbody>'+
+    DKEYS.map(k=>{ const p = per[k]; const fr = m.avg(p.fr); return '<tr><td>'+deptTag(k)+'</td><td class="r mono">'+p.open+'</td><td class="r mono">'+p.closed+'</td><td class="r mono" style="'+(fr>m.avgFR*1.5?'color:var(--crit)':'')+'">'+(p.fr.length?fr.toFixed(1)+'h':'—')+'</td><td class="r mono">'+(p.res.length?(m.avg(p.res)/24).toFixed(1)+'d':'—')+'</td><td class="r mono" style="'+(p.breach?'color:var(--crit)':'')+'">'+p.breach+'</td><td class="r mono">'+p.reassign+'</td></tr>'; }).join('')+
+    '</tbody></table></div></div>';
+  h += '<div class="card"><div class="hd"><h2>Open tasks by department</h2></div><div class="bd">'+DKEYS.map(k=>'<div class="hbar"><span class="small">'+DEPTS[k].name+'</span><div class="bar" style="height:12px"><i style="width:'+(per[k].open/maxOpen*100)+'%;background:'+DEPTS[k].color+'"></i></div><span class="mono small">'+per[k].open+'</span></div>').join('')+'</div></div>';
+  // themes
+  const th = THEMES.map(([l,re]) => [l, db.cases.filter(c=>re.test((c.text+' '+c.updates.map(u=>u.text).join(' ')).toLowerCase())).length]).sort((a,b)=>b[1]-a[1]);
+  const tmax = Math.max.apply(null, th.map(x=>x[1]).concat([1]));
+  h += '<div class="card"><div class="hd"><h2>What students raise most</h2><span class="tiny muted">cases mentioning each theme, last 30 days</span></div><div class="bd">'+th.map(([l,n])=>'<div class="hbar" style="grid-template-columns:200px minmax(0,1fr) 36px"><span class="small">'+l+'</span><div class="bar" style="height:12px"><i style="width:'+(n/tmax*100)+'%;background:var(--link)"></i></div><span class="mono small">'+n+'</span></div>').join('')+'</div></div>';
+  h += '</div><div class="stack">';
+  h += '<div class="card ai"><div class="hd"><div><div class="ailabel">AI operational insights</div><h2>Where to act</h2></div></div><div class="bd"><ul class="list">'+insights(m, th).map(i=>'<li><div class="small"><b>'+esc(i[0])+'</b></div><div class="small muted" style="margin-top:3px">'+esc(i[1])+'</div></li>').join('')+'</ul><p class="tiny muted" style="margin:8px 0 0">Insights point to evidence for review. Policy decisions stay with the institution.</p></div></div>';
+  const esc2 = []; db.cases.forEach(c=>c.tasks.forEach(t=>{ if ((t.escalated||t.frBreach||t.resBreach) && t.status!=='Resolved') esc2.push({c,t}); }));
+  h += '<div class="card"><div class="hd"><h2>Open escalations</h2><span class="mono small">'+esc2.length+'</span></div><div class="bd"><ul class="list">'+(esc2.length?esc2.slice(0,6).map(({c,t})=>'<li class="row" style="justify-content:space-between"><span class="small"><span class="mono">'+c.id+'</span> · '+esc(DEPTS[t.dept].team)+'</span><span class="row">'+pill(t.level)+slaCell(t)+'</span></li>').join(''):'<li class="muted small">None</li>')+'</ul></div></div>';
+  h += '</div></div>';
+  return h;
+}
+function kpi(v,l,d,tone){ return '<div class="card kpi"><div class="v" style="'+(tone==='crit'?'color:var(--crit)':'')+'">'+v+'</div><div class="l">'+l+'</div><div class="d muted">'+esc(d||'')+'</div></div>'; }
+function insights(m, th){
+  const out = []; const per = m.per;
+  const top = DKEYS.slice().sort((a,b)=>per[b].total-per[a].total)[0];
+  const acaCases = db.cases.filter(c=>c.tasks.some(t=>t.dept==='ACA'));
+  const attend = acaCases.filter(c=>/attendance|backlog|debar|exam/.test(c.text.toLowerCase())).length;
+  out.push([DEPTS[top].name+' carries the most requests ('+per[top].total+' tasks, '+per[top].open+' open).',
+    top==='ACA' ? Math.round(attend/Math.max(1,acaCases.length)*100)+'% of academic cases mention attendance, backlogs or exam clashes. Consider reviewing attendance condonation and re-exam scheduling for the most affected courses.' : 'Review staffing for this team during peak weeks.']);
+  const slow = DKEYS.filter(k=>per[k].fr.length).sort((a,b)=>m.avg(per[b].fr)-m.avg(per[a].fr))[0];
+  if (slow) out.push([DEPTS[slow].team+' is the slowest to respond: '+m.avg(per[slow].fr).toFixed(1)+'h average, '+(m.avg(per[slow].fr)/Math.max(.1,m.avgFR)).toFixed(1)+'× the campus average.',
+    slow==='FIN' ? 'Fee and scholarship cases bunch up before the 10 Oct fee deadline. Consider a daily triage owner in Financial Aid for the two weeks before each deadline.' : 'Consider adding a triage owner or clearer assignment rules for this team.']);
+  const multiPct = Math.round(m.multi/Math.max(1,db.cases.length)*100);
+  out.push([multiPct+'% of cases needed more than one team.', 'These are the cases a single-department ticket system would split up. Fees + stress + academics is the most common combination.']);
+  const hosR = per.HOS.reassign;
+  if (m.reassignPct > 0) out.push([Math.round(m.reassignPct*100)+'% of tasks were reassigned at least once'+(hosR?' ('+hosR+' in Campus & Hostel)':'')+'.', 'Review routing rules for facility vs. academic issues (e.g. wi-fi blocking submissions).']);
+  if (m.reopened) out.push([m.reopened+' case(s) were reopened by students after being marked resolved.', 'Reopened cases get automatic re-triage and a higher priority. Check whether resolutions are being closed before the student confirms.']);
+  return out.slice(0,5);
+}
+function adminSLA(){
+  let h = '<h1>SLA & thresholds</h1><p class="sub">Targets per urgency level, set by the institution. Changing a value re-times every open task immediately.</p>';
+  h += '<div class="grid2"><div class="card"><div class="hd"><h2>Service levels</h2></div><div class="tw"><table><thead><tr><th>Urgency</th><th>First response (hours)</th><th>Resolution target (hours)</th><th class="r">≈ days</th></tr></thead><tbody>'+
+    LEVELS.slice().reverse().map(l=>'<tr><td>'+pill(l)+'</td><td><input type="number" min="1" id="fr-'+l+'" data-sla="'+l+'" data-k="fr" value="'+db.sla[l].fr+'" style="max-width:110px"></td><td><input type="number" min="1" id="res-'+l+'" data-sla="'+l+'" data-k="res" value="'+db.sla[l].res+'" style="max-width:110px"></td><td class="r mono">'+(db.sla[l].res/24).toFixed(1)+'</td></tr>').join('')+
+    '</tbody></table></div><div class="bd small muted">Default: High resolved within 1 week, Medium within 1.5 weeks, Low within ~2.5 weeks. Critical cases need a person within 1 hour.</div></div>';
+  h += '<div class="stack"><div class="card"><div class="hd"><h2>Urgency score → level</h2></div><div class="bd small"><div class="row" style="gap:6px">'+pill('LOW')+'<span class="mono">0–27</span>'+pill('MEDIUM')+'<span class="mono">28–49</span>'+pill('HIGH')+'<span class="mono">50–79</span>'+pill('CRITICAL')+'<span class="mono">80–100</span></div>'+
+    '<p>Score = '+Object.entries(WEIGHTS).map(([k,w])=>Math.round(w*100)+'% '+({sev:'severity',risk:'risk indicators',time:'time sensitivity',impact:'impact',hist:'unresolved history'})[k]).join(' + ')+'.</p><p>Any explicit self-harm indicator sets the case to CRITICAL and pages a counsellor for human review. Safety words (harassment, ragging, threats) floor the case at CRITICAL for the Safety Cell.</p></div></div>'+
+    '<div class="card"><div class="hd"><h2>Routing confidence</h2></div><div class="bd small"><p style="margin-top:0">≥ '+THRESH.auto+'% auto-routed · '+THRESH.review+'–'+(THRESH.auto-1)+'% suggested for human review · &lt; '+THRESH.review+'% not routed.</p><p style="margin-bottom:0">Escalation rules: missed first response or missed resolution target → task priority +1 level, flagged "Needs special attention", Dean of Students notified. Student says "No" at check-in or feedback → re-triage, priority up, same case reopened.</p></div></div></div></div>';
+  return h;
+}
+function mapping(){
+  const rows = [
+    ['Student\'s single request','Case (HR / Customer Service case)'],['Six support teams','Assignment groups'],['Department work inside a case','Case tasks'],
+    ['Multi-label AI triage + confidence','Predictive Intelligence classification / Now Assist'],['Automatic routing & warm handoff','Flow Designer + assignment rules'],
+    ['Urgency score → priority','Priority lookup (impact × urgency)'],['First-response & resolution targets','SLA definitions & task SLAs'],['Auto-escalation on breach','SLA workflow / escalation actions'],
+    ['Student portal','Service Portal / Employee Center'],['Staff screen','Configurable Agent Workspace'],['Shared timeline','Activity stream (comments vs work notes)'],
+    ['Confidential counselling notes','ACLs, roles and data separation'],['AI case summary','Now Assist case summarisation'],['Feedback & reopen','Surveys + case reopen state'],['Operations dashboard','Performance Analytics'],
+  ];
+  return '<h1>How this maps to ServiceNow</h1><p class="sub">Every SupportSync feature has a direct home on the Now Platform.</p><div class="card" style="max-width:860px"><div class="tw"><table><thead><tr><th>SupportSync feature</th><th>ServiceNow concept</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</tbody></table></div></div>';
+}
+/* =====================================================================
+   MAIN RENDER
+   ===================================================================== */
+function render(){
+  document.getElementById('clock').textContent = new Date(db.now).toLocaleString('en-IN',{ weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Asia/Kolkata' });
+  ['student','staff','admin'].forEach(r => document.getElementById('r-'+r).setAttribute('aria-pressed', ui.role === r));
+  renderNav();
+  const m = document.getElementById('main'); let h = '';
+  const c = ui.caseId && getCase(ui.caseId);
+  if (ui.role === 'student'){
+    if (ui.view === 'case' && c) h = studentCase(c);
+    else if (ui.view === 'triage' && ui.triage) h = triageView();
+    else if (ui.view === 'mycases') h = studentCases();
+    else if (ui.view === 'raise') h = '<h1>Raise a request</h1><p class="sub">One box for everything: classes, fees, hostel, placements, how you\'re feeling, or your safety.</p><div style="max-width:760px">'+raiseBox()+'</div>';
+    else h = studentHome();
+  } else if (ui.role === 'staff'){
+    if (ui.view === 'case' && c) h = staffCase(c);
+    else if (ui.view === 'escal') h = staffQueue('escal');
+    else if (ui.view === 'closedq') h = staffClosed();
+    else h = staffQueue();
+  } else {
+    if (ui.view === 'sla') h = adminSLA();
+    else if (ui.view === 'map') h = mapping();
+    else h = adminDash();
+  }
+  m.innerHTML = h;
+  save();
+}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+const A = {
+  role(v){ ui.role = v; ui.caseId = null; ui.panel = null; ui.view = v === 'student' ? 'home' : v === 'staff' ? 'queue' : 'dash'; try{localStorage.setItem('sampark-role', v)}catch(e){} },
+  go(v){ ui.view = v; ui.caseId = null; ui.panel = null; if (v === 'home' || v === 'raise'){ /* keep draft */ } },
+  ff(v){ const h = +v; db.now += h*HOUR; checkSLA(); toast('Clock moved forward '+(h>=24?h/24+' day':h+' hours')+'. SLA timers re-checked.'); },
+  reset(){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} seed(); Object.assign(ui, { view: ui.role==='student'?'home':ui.role==='staff'?'queue':'dash', caseId:null, draft:'', triage:null, panel:null, attachTo:null, demoCase:null }); toast('Data reset.'); },
+  demo(v){ ui.draft = DEMO[v]; if (ui.view !== 'home' && ui.view !== 'raise') ui.view = 'home'; },
+  analyze(skipRead){
+    if (skipRead !== true){ const q = val('q'); if (q) ui.draft = q; }
+    if (!ui.draft || ui.draft.length < 8){ toast('Write a sentence or two about what\'s going on.'); return; }
+    ui.triage = analyze(ui.draft, ui.studentId, {}); ui.include = ui.triage.routed.slice(); ui.attachTo = null; ui.consent = defaultConsent(); ui.view = 'triage';
+  },
+  inc(v, el){ if (el.checked){ if (!ui.include.includes(v)) ui.include.push(v); } else ui.include = ui.include.filter(k=>k!==v); },
+  consent(v, el){ return 'norender'; },
+  cons(v, el){
+    const target = (ui.role === 'student' && ui.view === 'case') ? ui.caseConsent : ui.consent; if (!target) return 'norender';
+    if (v === 'anonymous') target.anonymous = el.value === '1';
+    else { const [grp, key] = v.split('.'); target[grp][key] = el.checked; }
+    return v.startsWith('teams.') ? undefined : 'norender';
+  },
+  saveConsent(){
+    const c = getCase(ui.caseId); const before = consentText(normConsent(c), c.tasks.map(t=>t.dept));
+    tick(2); c.consent = JSON.parse(JSON.stringify(ui.caseConsent)); c.consent.updatedAt = db.now;
+    const after = consentText(c.consent, c.tasks.map(t=>t.dept));
+    if (before === after){ toast('No changes to save.'); return; }
+    tl(c, 'Student', 'Updated sharing choices. '+after, 'all', 'student'); toast('Sharing choices updated. Teams see the change immediately.');
+  },
+  attach(v){ ui.attachTo = v || null; },
+  submit(){
+    if (!ui.include.length){ toast('Pick at least one team.'); return; }
+    const a = ui.triage;
+    if (ui.attachTo){
+      const c = getCase(ui.attachTo); tick(3);
+      c.updates.push({ at:db.now, text:ui.draft, kind:'new request' });
+      tl(c, 'Student', 'Added a related request to this journey.', 'all', 'student');
+      ui.include.forEach(k => { const t = c.tasks.find(x=>x.dept===k && x.status!=='Resolved'); if (t){ setScore(t, Math.max(t.score, a.deptScores[k]||a.score)); t.context = ui.draft; } else addTask(c, k, a.deptScores[k]||a.score, 'New request', a.shares[k]||.3, false, ui.draft); });
+      tl(c, 'AI Triage', 'New request merged into '+c.id+'. Teams: '+ui.include.map(k=>DEPTS[k].team).join(', ')+'.', 'all', 'ai');
+      ui.caseId = c.id; toast('Added to '+c.id+'. Same teams, full context kept.');
+    } else {
+      tick(3);
+      const cons = JSON.parse(JSON.stringify(ui.consent)); cons.updatedAt = db.now;
+      const c = createCase(ui.studentId, ui.draft, a, cons, ui.include.slice());
+      ui.caseId = c.id; ui.demoCase = c.id; toast('Journey <b>'+c.id+'</b> created with '+c.tasks.length+' team task(s).');
+    }
+    ui.view = 'case'; ui.draft = ''; ui.triage = null;
+  },
+  opencase(v){ ui.caseId = v; ui.view = 'case'; ui.panel = null; ui.rating = null; if (ui.role === 'staff'){ const c = getCase(v); if (c) logAccess(c, ui.staffDept); } },
+  panel(v){ ui.panel = v || null; },
+  ack(v){ const c = getCase(ui.caseId), t = taskById(c,v); tick(8); t.ackAt = db.now; if (!t.firstResponseAt) t.firstResponseAt = db.now; t.status = 'In Progress';
+    tl(c, t.agent, DEPTS[t.dept].team+' acknowledged'+(t.special?' the reopened concern':'')+' and started work. First response in '+fmtDur(db.now - t.slaStart)+'.', 'all', 'staff'); toast('Acknowledged within SLA'+(t.frBreach?' (late)':'')+'.'); },
+  prog(v){ const c = getCase(ui.caseId), t = taskById(c,v); tick(4); t.status = 'In Progress'; tl(c, t.agent, 'Work started.', 'all', 'staff'); },
+  esc(v){ const c = getCase(ui.caseId), t = taskById(c,v); tick(3); const p = caseLevel(c); escalate(c, t, 'manually by '+(ui.staffDept==='DEAN'?'supervisor':t.agent)+'.', false); refreshCaseState(c, p); toast('Escalated. Dean of Students notified.'); },
+  note(v){ const c = getCase(ui.caseId); const txt = val('note'); if (!txt){ toast('Write a note first.'); return; } tick(5);
+    const actor = ui.staffDept === 'DEAN' ? SUPERVISOR : DEPTS[ui.staffDept].agent;
+    tl(c, actor, txt, v, v === 'all' ? 'staff' : 'staff'); toast(v==='all'?'Sent to student.':v==='WB'?'Confidential note saved (Counselling only).':'Internal note saved.'); },
+  handoff(v){ const c = getCase(ui.caseId), t = taskById(c,v); const k = val('hoDept'); const note = val('hoNote'); if (!k){ toast('No team available for handoff.'); return; } tick(6);
+    const nt = addTask(c, k, Math.max(t.score - 5, LEVEL_MIN.MEDIUM + 2), 'Warm handoff from '+DEPTS[t.dept].team, .25, false, note);
+    tl(c, t.agent, 'Warm handoff to '+DEPTS[k].team+' with context: "'+note+'". The student does not need to repeat their story.', 'all', 'staff'); ui.panel = null; toast('Handoff created: '+nt.id+' for '+DEPTS[k].team+'.'); },
+  reassign(v){ const c = getCase(ui.caseId), t = taskById(c,v); const k = val('raDept'); tick(4); const from = t.dept;
+    t.dept = k; t.agent = DEPTS[k].agent; t.reassigns++; t.status = 'New'; t.ackAt = null; t.slaStart = db.now;
+    tl(c, DEPTS[from].agent, 'Task '+t.id+' reassigned from '+DEPTS[from].team+' to '+DEPTS[k].team+' (routing correction logged).', 'all', 'system'); ui.panel = null; toast('Reassigned to '+DEPTS[k].team+'.'); },
+  await(v){ const c = getCase(ui.caseId), t = taskById(c,v); const q = val('awNote'); tick(5); t.status = 'Awaiting Student'; if (!t.ackAt){ t.ackAt = db.now; if (!t.firstResponseAt) t.firstResponseAt = db.now; }
+    tl(c, t.agent, q, 'all', 'staff'); ui.panel = null; toast('Question sent. Task is waiting on the student.'); },
+  resolve(v){ const c = getCase(ui.caseId), t = taskById(c,v); const note = val('rsNote'); tick(10); const p = caseLevel(c);
+    if (!t.ackAt){ t.ackAt = db.now; if (!t.firstResponseAt) t.firstResponseAt = db.now; }
+    if (openTasks(c).length === 1) c.score = t.score;
+    t.status = 'Resolved'; t.resolvedAt = db.now; t.special = false; c.resolvedLogged = false;
+    tl(c, t.agent, DEPTS[t.dept].team+' resolved their part: '+note, 'all', 'staff'); refreshCaseState(c, p); ui.panel = null; toast(DEPTS[t.dept].team+' task resolved.'); },
+  sreply(v){ const c = getCase(ui.caseId), t = taskById(c,v); const r = val('reply'); if (!r){ toast('Write a reply first.'); return; } tick(20); t.status = 'In Progress'; tl(c, 'Student', r, 'all', 'student'); toast('Reply sent to '+DEPTS[t.dept].team+'.'); },
+  checkin(v){ const c = getCase(ui.caseId);
+    if (v === 'Yes'){ tick(10); c.checkins.push({at:db.now, answer:'Yes'}); tl(c, 'Student', 'Check-in: the support is helping.', 'all', 'student'); toast('Thanks, we\'ve noted that.'); return; }
+    ui.panel = 'checkin'; ui.checkinAns = v; },
+  checkinSend(v){ const c = getCase(ui.caseId); const txt = val('ck') || 'Not much has changed yet.'; tick(10); c.checkins.push({at:db.now, answer:v, text:txt});
+    tl(c, 'Student', 'Check-in: '+(v==='No'?'support is not helping':'partially helping')+'. "'+txt+'"', 'all', 'student'); reassess(c, txt, v==='No'?'checkin':'partial'); ui.panel = null; toast('Re-checked. Urgency is now '+caseLevel(c)+'.'); },
+  rate(v){ ui.rating = +v; },
+  fb(v){ const c = getCase(ui.caseId);
+    if (v === 'Yes'){ tick(30); c.feedback.push({ at:db.now, answer:'Yes', rating:ui.rating||5 }); c.closed = true; c.closedAt = db.now; tl(c, 'Student', 'Feedback: resolved · rating '+(ui.rating||5)+'/5. Case closed.', 'all', 'student'); toast('Journey closed. Thank you.'); return; }
+    ui.panel = 'fb'+v; },
+  fbSend(v){ const c = getCase(ui.caseId); const txt = val('fbt') || 'The issue is not fully resolved.'; tick(30);
+    c.feedback.push({ at:db.now, answer:v, rating:ui.rating||(v==='No'?1:3), text:txt }); c.reopenCount++; c.resolvedLogged = false;
+    tl(c, 'Student', 'Feedback: '+(v==='No'?'not resolved':'partially resolved')+'. "'+txt+'" The same case was reopened.', 'all', 'student');
+    reassess(c, txt, v==='No'?'reopen':'partial'); ui.panel = null; toast('Reopened '+c.id+'. Urgency is now <b>'+caseLevel(c)+'</b>.'); },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a; if (!A[a]) return;
+  if (el.tagName === 'INPUT' && (a === 'consent' || a === 'cons')){ const r = A[a](el.dataset.v, el); if (r !== 'norender') render(); return; }
+  // keep draft if user typed
+  const q = document.getElementById('q'); if (q && a !== 'analyze') ui.draft = q.value;
+  const r = A[a](el.dataset.v, el);
+  if (r !== 'norender') render();
+  if (['opencase','go','role','submit','startDemo','analyze'].includes(a)) window.scrollTo(0,0);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.sla){ const n = Math.max(1, +el.value || 1); db.sla[el.dataset.sla][el.dataset.k] = n; checkSLA(); render(); toast('SLA updated. Open tasks re-timed.'); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') ui.draft = e.target.value; });
+
+/* boot */
+if (!load() || !db || !db.cases) seed();
+render();
+})();
+</script>
+</body>
+</html>
